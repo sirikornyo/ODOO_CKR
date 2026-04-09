@@ -1,0 +1,686 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+<!-- ================================================================
+     ISO 9001 PM Checklist Reports - ITSM Core
+     ใบตรวจเช็คอุปกรณ์ประจำเดือน FM-IT-01-06 ถึง FM-IT-01-10
+     ================================================================ -->
+
+<!-- ============================================================
+     TEMPLATE กลาง: ตารางตรวจเช็คประจำเดือน (PM Checklist)
+     ใช้ร่วมกันระหว่าง FM-IT-01-06/07/08/09/10
+     ============================================================ -->
+
+<!-- FM-IT-01-06 : ใบตรวจเช็คคอมพิวเตอร์ประจำเดือน -->
+<template id="report_fm_it_01_06_document">
+    <t t-call="web.html_container">
+        <t t-call="web.external_layout">
+            <style>
+                .page { font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important; }
+                .pm-title { text-align:center; margin-bottom:12px; }
+                .pm-title h2 { color:#1A5276; margin:0; font-size:15px; }
+                .pm-title .doc-no { font-size:10px; color:#555; margin-top:3px; }
+                .pm-header-table { width:100%; border-collapse:collapse; font-size:11px; margin-bottom:12px; }
+                .pm-header-table td { padding:6px 8px; border:1px solid #AED6F1; }
+                .pm-header-table .label { background:#EBF5FB; font-weight:bold; color:#1A5276; width:25%; }
+                table.check-table { width:100%; border-collapse:collapse; font-size:10px; margin-bottom:12px; }
+                table.check-table th { background:#1A5276; color:white; padding:7px 5px; border:1px solid #154360; text-align:center; }
+                table.check-table td { padding:6px 5px; border:1px solid #D5D8DC; }
+                table.check-table tr:nth-child(even) td { background:#EBF5FB; }
+                .check-box { display:inline-block; width:16px; height:16px; border:2px solid #555; margin:0 auto; }
+                .section-row td { background:#AED6F1 !important; font-weight:bold; color:#1A5276; font-size:10px; }
+                .sig-block { margin-top:30px; display:flex; justify-content:space-around; }
+                .sig-item { text-align:center; width:28%; }
+                .sig-line { border-bottom:1px dotted #333; height:45px; }
+            </style>
+            <div class="page">
+                <div class="pm-title">
+                    <h2>ใบตรวจเช็คคอมพิวเตอร์ประจำเดือน</h2>
+                    <div class="doc-no">เลขที่เอกสาร: FM-IT-01-06 | วันที่พิมพ์: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/></div>
+                    <hr style="border:2px solid #1A5276; width:60%; margin:8px auto;"/>
+                </div>
+
+                <!-- ข้อมูลทั่วไป -->
+                <table class="pm-header-table">
+                    <tr>
+                        <td class="label">เดือน / ปีที่ตรวจ</td>
+                        <td>................................................</td>
+                        <td class="label">ผู้ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                    <tr>
+                        <td class="label">สาขา / หน่วยงาน</td>
+                        <td>................................................</td>
+                        <td class="label">วันที่ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                </table>
+
+                <!-- ตารางตรวจเช็ค -->
+                <table class="check-table">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">ลำดับ</th>
+                            <th style="width:18%;">รหัส / ชื่อเครื่อง</th>
+                            <th style="width:10%;">ผู้ใช้งาน</th>
+                            <th style="width:8%;">เช็ดทำความสะอาด</th>
+                            <th style="width:8%;">อัปเดต Windows</th>
+                            <th style="width:8%;">Antivirus อัปเดต</th>
+                            <th style="width:8%;">ดิสก์ว่าง ≥20%</th>
+                            <th style="width:8%;">RAM / CPU ปกติ</th>
+                            <th style="width:8%;">พัดลม / ความร้อน</th>
+                            <th style="width:8%;">ผลการตรวจ</th>
+                            <th style="width:11%;">หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- แถวข้อมูลจากระบบ (อุปกรณ์หมวด Hardware ที่กรองตามสาขา) -->
+                        <t t-foreach="docs" t-as="asset">
+                            <t t-if="asset.category_id and 'computer' in asset.category_id.name.lower() or asset.category_id and 'คอมพิวเตอร์' in asset.category_id.name or not asset.category_id">
+                                <tr>
+                                    <td style="text-align:center;"><t t-esc="asset_index + 1"/></td>
+                                    <td>
+                                        <t t-esc="asset.asset_code or ''"/>
+                                        <t t-if="asset.name"> / <t t-esc="asset.name"/></t>
+                                    </td>
+                                    <td><t t-esc="asset.user_id.name or '-'"/></td>
+                                    <td style="text-align:center;"><div class="check-box"/></td>
+                                    <td style="text-align:center;"><div class="check-box"/></td>
+                                    <td style="text-align:center;"><div class="check-box"/></td>
+                                    <td style="text-align:center;"><div class="check-box"/></td>
+                                    <td style="text-align:center;"><div class="check-box"/></td>
+                                    <td style="text-align:center;"><div class="check-box"/></td>
+                                    <td style="text-align:center;">
+                                        <span style="color:#27AE60;">□ ผ่าน</span><br/>
+                                        <span style="color:#E74C3C;">□ ไม่ผ่าน</span>
+                                    </td>
+                                    <td></td>
+                                </tr>
+                            </t>
+                        </t>
+                        <!-- แถวว่างสำหรับกรอกเพิ่มเติม -->
+                        <t t-foreach="range(5)" t-as="i">
+                            <tr>
+                                <td style="text-align:center;"><t t-esc="len(docs) + i + 1"/></td>
+                                <td></td><td></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;">
+                                    <span style="color:#27AE60;">□ ผ่าน</span><br/>
+                                    <span style="color:#E74C3C;">□ ไม่ผ่าน</span>
+                                </td>
+                                <td></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <!-- สรุปผล -->
+                <div style="border:1px solid #AED6F1; border-radius:6px; padding:10px; margin-bottom:10px; font-size:11px;">
+                    <strong style="color:#1A5276;">สรุปผลการตรวจ:</strong>
+                    <span style="margin-left:20px;">จำนวนเครื่องที่ตรวจ: ............. เครื่อง</span>
+                    <span style="margin-left:20px;">ผ่าน: ............. เครื่อง</span>
+                    <span style="margin-left:20px;">ไม่ผ่าน: ............. เครื่อง</span>
+                    <span style="margin-left:20px;">แจ้งซ่อม: ............. เครื่อง</span>
+                </div>
+
+                <div class="sig-block">
+                    <div class="sig-item">
+                        <div class="sig-line"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div class="sig-item">
+                        <div class="sig-line"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจสอบ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div class="sig-item">
+                        <div class="sig-line"/>
+                        <div style="font-size:10px; margin-top:6px;">IT Manager<br/>( ............................../....../...... )</div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </t>
+</template>
+
+<record id="action_report_fm_it_01_06" model="ir.actions.report">
+    <field name="name">FM-IT-01-06 ใบตรวจเช็คคอมพิวเตอร์ประจำเดือน</field>
+    <field name="model">it.asset</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">itsm_core.report_fm_it_01_06_document</field>
+    <field name="report_file">itsm_core.report_fm_it_01_06_document</field>
+    <field name="print_report_name">'FM-IT-01-06_ตรวจเช็คคอมพิวเตอร์_%s' % (datetime.datetime.now().strftime('%Y%m'),)</field>
+    <field name="binding_model_id" ref="model_it_asset"/>
+    <field name="binding_type">report</field>
+</record>
+
+
+<!-- FM-IT-01-07 : ใบตรวจเช็คเครื่องพิมพ์ประจำเดือน -->
+<template id="report_fm_it_01_07_document">
+    <t t-call="web.html_container">
+        <t t-call="web.external_layout">
+            <style>
+                .page { font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important; }
+                .pm-header-table { width:100%; border-collapse:collapse; font-size:11px; margin-bottom:12px; }
+                .pm-header-table td { padding:6px 8px; border:1px solid #D7BDE2; }
+                .pm-header-table .label { background:#F5EEF8; font-weight:bold; color:#76448A; width:25%; }
+                table.check-table { width:100%; border-collapse:collapse; font-size:10px; margin-bottom:12px; }
+                table.check-table th { background:#76448A; color:white; padding:7px 5px; border:1px solid #512E5F; text-align:center; }
+                table.check-table td { padding:6px 5px; border:1px solid #D5D8DC; }
+                table.check-table tr:nth-child(even) td { background:#F9F0FF; }
+                .check-box { display:inline-block; width:16px; height:16px; border:2px solid #555; margin:0 auto; }
+            </style>
+            <div class="page">
+                <div style="text-align:center; margin-bottom:12px;">
+                    <h2 style="color:#76448A; margin:0; font-size:15px;">ใบตรวจเช็คเครื่องพิมพ์ประจำเดือน</h2>
+                    <div style="font-size:10px; color:#555; margin-top:3px;">เลขที่เอกสาร: FM-IT-01-07 | วันที่พิมพ์: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/></div>
+                    <hr style="border:2px solid #76448A; width:60%; margin:8px auto;"/>
+                </div>
+
+                <table class="pm-header-table">
+                    <tr>
+                        <td class="label">เดือน / ปีที่ตรวจ</td>
+                        <td>................................................</td>
+                        <td class="label">ผู้ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                    <tr>
+                        <td class="label">สาขา / หน่วยงาน</td>
+                        <td>................................................</td>
+                        <td class="label">วันที่ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                </table>
+
+                <table class="check-table">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">ลำดับ</th>
+                            <th style="width:18%;">รหัส / รุ่นเครื่องพิมพ์</th>
+                            <th style="width:10%;">สถานที่</th>
+                            <th style="width:9%;">ทำความสะอาด</th>
+                            <th style="width:9%;">หัวพิมพ์ / ลูกกลิ้ง</th>
+                            <th style="width:9%;">ระดับหมึก / Toner</th>
+                            <th style="width:9%;">กระดาษ / Paper Jam</th>
+                            <th style="width:9%;">ทดสอบพิมพ์</th>
+                            <th style="width:9%;">Driver อัปเดต</th>
+                            <th style="width:8%;">ผลการตรวจ</th>
+                            <th style="width:10%;">หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="asset">
+                            <tr>
+                                <td style="text-align:center;"><t t-esc="asset_index + 1"/></td>
+                                <td><t t-esc="asset.asset_code or ''"/> / <t t-esc="asset.name"/></td>
+                                <td><t t-esc="asset.location_id.name or '-'"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center; font-size:9px;">
+                                    □ ผ่าน<br/>□ ไม่ผ่าน
+                                </td>
+                                <td></td>
+                            </tr>
+                        </t>
+                        <t t-foreach="range(5)" t-as="i">
+                            <tr>
+                                <td style="text-align:center;"><t t-esc="len(docs) + i + 1"/></td>
+                                <td></td><td></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center; font-size:9px;">□ ผ่าน<br/>□ ไม่ผ่าน</td>
+                                <td></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <div style="border:1px solid #D7BDE2; border-radius:6px; padding:10px; margin-bottom:10px; font-size:11px;">
+                    <strong style="color:#76448A;">สรุปผลการตรวจ:</strong>
+                    <span style="margin-left:20px;">จำนวนเครื่องที่ตรวจ: ............. เครื่อง</span>
+                    <span style="margin-left:20px;">ผ่าน: ............. เครื่อง</span>
+                    <span style="margin-left:20px;">ไม่ผ่าน: ............. เครื่อง</span>
+                </div>
+
+                <div style="margin-top:30px; display:flex; justify-content:space-around;">
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจสอบ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">IT Manager<br/>( ............................../....../...... )</div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </t>
+</template>
+
+<record id="action_report_fm_it_01_07" model="ir.actions.report">
+    <field name="name">FM-IT-01-07 ใบตรวจเช็คเครื่องพิมพ์ประจำเดือน</field>
+    <field name="model">it.asset</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">itsm_core.report_fm_it_01_07_document</field>
+    <field name="report_file">itsm_core.report_fm_it_01_07_document</field>
+    <field name="print_report_name">'FM-IT-01-07_ตรวจเช็คPrinter_%s' % (datetime.datetime.now().strftime('%Y%m'),)</field>
+    <field name="binding_model_id" ref="model_it_asset"/>
+    <field name="binding_type">report</field>
+</record>
+
+
+<!-- FM-IT-01-08 : ใบตรวจเช็คกล้องวงจรปิดประจำเดือน -->
+<template id="report_fm_it_01_08_document">
+    <t t-call="web.html_container">
+        <t t-call="web.external_layout">
+            <style>
+                .page { font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important; }
+                .pm-header-table { width:100%; border-collapse:collapse; font-size:11px; margin-bottom:12px; }
+                .pm-header-table td { padding:6px 8px; border:1px solid #A9CCE3; }
+                .pm-header-table .label { background:#EBF5FB; font-weight:bold; color:#1F618D; width:25%; }
+                table.check-table { width:100%; border-collapse:collapse; font-size:10px; margin-bottom:12px; }
+                table.check-table th { background:#1F618D; color:white; padding:7px 5px; border:1px solid #154360; text-align:center; }
+                table.check-table td { padding:6px 5px; border:1px solid #D5D8DC; }
+                table.check-table tr:nth-child(even) td { background:#EBF5FB; }
+                .check-box { display:inline-block; width:16px; height:16px; border:2px solid #555; }
+            </style>
+            <div class="page">
+                <div style="text-align:center; margin-bottom:12px;">
+                    <h2 style="color:#1F618D; margin:0; font-size:15px;">ใบตรวจเช็คกล้องวงจรปิดประจำเดือน (CCTV)</h2>
+                    <div style="font-size:10px; color:#555; margin-top:3px;">เลขที่เอกสาร: FM-IT-01-08 | วันที่พิมพ์: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/></div>
+                    <hr style="border:2px solid #1F618D; width:60%; margin:8px auto;"/>
+                </div>
+
+                <table class="pm-header-table">
+                    <tr>
+                        <td class="label">เดือน / ปีที่ตรวจ</td>
+                        <td>................................................</td>
+                        <td class="label">ผู้ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                    <tr>
+                        <td class="label">สาขา / พื้นที่ที่ตรวจ</td>
+                        <td>................................................</td>
+                        <td class="label">วันที่ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                </table>
+
+                <table class="check-table">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">ลำดับ</th>
+                            <th style="width:15%;">รหัส / ตำแหน่งกล้อง</th>
+                            <th style="width:12%;">จุดติดตั้ง</th>
+                            <th style="width:8%;">สัญญาณภาพ</th>
+                            <th style="width:8%;">ความคมชัด</th>
+                            <th style="width:8%;">มุมกล้อง</th>
+                            <th style="width:8%;">Night Vision</th>
+                            <th style="width:8%;">ทำความสะอาดเลนส์</th>
+                            <th style="width:8%;">การบันทึก (DVR/NVR)</th>
+                            <th style="width:8%;">Storage เหลือ</th>
+                            <th style="width:8%;">ผลการตรวจ</th>
+                            <th style="width:10%;">หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="asset">
+                            <tr>
+                                <td style="text-align:center;"><t t-esc="asset_index + 1"/></td>
+                                <td><t t-esc="asset.asset_code or ''"/> / <t t-esc="asset.name"/></td>
+                                <td><t t-esc="asset.location_id.name or '-'"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center; font-size:9px;">□ ผ่าน<br/>□ ไม่ผ่าน</td>
+                                <td></td>
+                            </tr>
+                        </t>
+                        <t t-foreach="range(5)" t-as="i">
+                            <tr>
+                                <td style="text-align:center;"><t t-esc="len(docs) + i + 1"/></td>
+                                <td></td><td></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center; font-size:9px;">□ ผ่าน<br/>□ ไม่ผ่าน</td>
+                                <td></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <div style="border:1px solid #A9CCE3; border-radius:6px; padding:10px; margin-bottom:10px; font-size:11px;">
+                    <strong style="color:#1F618D;">สรุปผลการตรวจ:</strong>
+                    <span style="margin-left:20px;">จำนวนกล้องที่ตรวจ: ............. ตัว</span>
+                    <span style="margin-left:20px;">ผ่าน: ............. ตัว</span>
+                    <span style="margin-left:20px;">ไม่ผ่าน: ............. ตัว</span>
+                </div>
+
+                <div style="margin-top:30px; display:flex; justify-content:space-around;">
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจสอบ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">IT Manager<br/>( ............................../....../...... )</div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </t>
+</template>
+
+<record id="action_report_fm_it_01_08" model="ir.actions.report">
+    <field name="name">FM-IT-01-08 ใบตรวจเช็คกล้องวงจรปิดประจำเดือน</field>
+    <field name="model">it.asset</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">itsm_core.report_fm_it_01_08_document</field>
+    <field name="report_file">itsm_core.report_fm_it_01_08_document</field>
+    <field name="print_report_name">'FM-IT-01-08_ตรวจเช็คCCTV_%s' % (datetime.datetime.now().strftime('%Y%m'),)</field>
+    <field name="binding_model_id" ref="model_it_asset"/>
+    <field name="binding_type">report</field>
+</record>
+
+
+<!-- FM-IT-01-09 : ใบตรวจเช็คเครื่องสำรองไฟประจำเดือน (UPS) -->
+<template id="report_fm_it_01_09_document">
+    <t t-call="web.html_container">
+        <t t-call="web.external_layout">
+            <style>
+                .page { font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important; }
+                .pm-header-table { width:100%; border-collapse:collapse; font-size:11px; margin-bottom:12px; }
+                .pm-header-table td { padding:6px 8px; border:1px solid #A9DFBF; }
+                .pm-header-table .label { background:#EAFAF1; font-weight:bold; color:#1D8348; width:25%; }
+                table.check-table { width:100%; border-collapse:collapse; font-size:10px; margin-bottom:12px; }
+                table.check-table th { background:#1D8348; color:white; padding:7px 5px; border:1px solid #145A32; text-align:center; }
+                table.check-table td { padding:6px 5px; border:1px solid #D5D8DC; }
+                table.check-table tr:nth-child(even) td { background:#EAFAF1; }
+                .check-box { display:inline-block; width:16px; height:16px; border:2px solid #555; }
+            </style>
+            <div class="page">
+                <div style="text-align:center; margin-bottom:12px;">
+                    <h2 style="color:#1D8348; margin:0; font-size:15px;">ใบตรวจเช็คเครื่องสำรองไฟประจำเดือน (UPS)</h2>
+                    <div style="font-size:10px; color:#555; margin-top:3px;">เลขที่เอกสาร: FM-IT-01-09 | วันที่พิมพ์: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/></div>
+                    <hr style="border:2px solid #1D8348; width:60%; margin:8px auto;"/>
+                </div>
+
+                <table class="pm-header-table">
+                    <tr>
+                        <td class="label">เดือน / ปีที่ตรวจ</td>
+                        <td>................................................</td>
+                        <td class="label">ผู้ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                    <tr>
+                        <td class="label">สาขา / ห้องเซิร์ฟเวอร์</td>
+                        <td>................................................</td>
+                        <td class="label">วันที่ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                </table>
+
+                <table class="check-table">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">ลำดับ</th>
+                            <th style="width:15%;">รหัส / รุ่น UPS</th>
+                            <th style="width:10%;">สถานที่</th>
+                            <th style="width:8%;">ไฟแสดงสถานะ</th>
+                            <th style="width:8%;">% แบตเตอรี่</th>
+                            <th style="width:8%;">Bypass ทดสอบ</th>
+                            <th style="width:8%;">เสียงผิดปกติ</th>
+                            <th style="width:8%;">Temperature</th>
+                            <th style="width:8%;">อายุแบต (ปี)</th>
+                            <th style="width:8%;">Runtime (นาที)</th>
+                            <th style="width:8%;">ผลการตรวจ</th>
+                            <th style="width:10%;">หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="asset">
+                            <tr>
+                                <td style="text-align:center;"><t t-esc="asset_index + 1"/></td>
+                                <td><t t-esc="asset.asset_code or ''"/> / <t t-esc="asset.name"/></td>
+                                <td><t t-esc="asset.location_id.name or '-'"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;">............%</td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;">............°C</td>
+                                <td style="text-align:center;">............</td>
+                                <td style="text-align:center;">............</td>
+                                <td style="text-align:center; font-size:9px;">□ ผ่าน<br/>□ ไม่ผ่าน</td>
+                                <td></td>
+                            </tr>
+                        </t>
+                        <t t-foreach="range(5)" t-as="i">
+                            <tr>
+                                <td style="text-align:center;"><t t-esc="len(docs) + i + 1"/></td>
+                                <td></td><td></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;">............%</td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;">............°C</td>
+                                <td style="text-align:center;">............</td>
+                                <td style="text-align:center;">............</td>
+                                <td style="text-align:center; font-size:9px;">□ ผ่าน<br/>□ ไม่ผ่าน</td>
+                                <td></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <div style="border:1px solid #A9DFBF; border-radius:6px; padding:10px; margin-bottom:10px; font-size:11px;">
+                    <strong style="color:#1D8348;">สรุปผลการตรวจ:</strong>
+                    <span style="margin-left:20px;">จำนวน UPS ที่ตรวจ: ............. เครื่อง</span>
+                    <span style="margin-left:20px;">ผ่าน: ............. เครื่อง</span>
+                    <span style="margin-left:20px;">ต้องเปลี่ยนแบต: ............. เครื่อง</span>
+                </div>
+
+                <div style="margin-top:30px; display:flex; justify-content:space-around;">
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจสอบ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">IT Manager<br/>( ............................../....../...... )</div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </t>
+</template>
+
+<record id="action_report_fm_it_01_09" model="ir.actions.report">
+    <field name="name">FM-IT-01-09 ใบตรวจเช็คเครื่องสำรองไฟ (UPS)</field>
+    <field name="model">it.asset</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">itsm_core.report_fm_it_01_09_document</field>
+    <field name="report_file">itsm_core.report_fm_it_01_09_document</field>
+    <field name="print_report_name">'FM-IT-01-09_ตรวจเช็คUPS_%s' % (datetime.datetime.now().strftime('%Y%m'),)</field>
+    <field name="binding_model_id" ref="model_it_asset"/>
+    <field name="binding_type">report</field>
+</record>
+
+
+<!-- FM-IT-01-10 : ใบตรวจเช็คตู้อุปกรณ์เครือข่ายประจำเดือน -->
+<template id="report_fm_it_01_10_document">
+    <t t-call="web.html_container">
+        <t t-call="web.external_layout">
+            <style>
+                .page { font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important; }
+                .pm-header-table { width:100%; border-collapse:collapse; font-size:11px; margin-bottom:12px; }
+                .pm-header-table td { padding:6px 8px; border:1px solid #F5CBA7; }
+                .pm-header-table .label { background:#FEF9E7; font-weight:bold; color:#B7770D; width:25%; }
+                table.check-table { width:100%; border-collapse:collapse; font-size:10px; margin-bottom:12px; }
+                table.check-table th { background:#B7770D; color:white; padding:7px 5px; border:1px solid #7D6608; text-align:center; }
+                table.check-table td { padding:6px 5px; border:1px solid #D5D8DC; }
+                table.check-table tr:nth-child(even) td { background:#FDFBF0; }
+                .check-box { display:inline-block; width:16px; height:16px; border:2px solid #555; }
+            </style>
+            <div class="page">
+                <div style="text-align:center; margin-bottom:12px;">
+                    <h2 style="color:#B7770D; margin:0; font-size:15px;">ใบตรวจเช็คตู้อุปกรณ์เครือข่ายประจำเดือน (Network Cabinet)</h2>
+                    <div style="font-size:10px; color:#555; margin-top:3px;">เลขที่เอกสาร: FM-IT-01-10 | วันที่พิมพ์: <t t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y')"/></div>
+                    <hr style="border:2px solid #B7770D; width:60%; margin:8px auto;"/>
+                </div>
+
+                <table class="pm-header-table">
+                    <tr>
+                        <td class="label">เดือน / ปีที่ตรวจ</td>
+                        <td>................................................</td>
+                        <td class="label">ผู้ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                    <tr>
+                        <td class="label">ห้อง / จุดที่ติดตั้ง Rack</td>
+                        <td>................................................</td>
+                        <td class="label">วันที่ตรวจ</td>
+                        <td>................................................</td>
+                    </tr>
+                </table>
+
+                <table class="check-table">
+                    <thead>
+                        <tr>
+                            <th style="width:5%;">ลำดับ</th>
+                            <th style="width:14%;">รหัส / ชื่ออุปกรณ์</th>
+                            <th style="width:10%;">ประเภท</th>
+                            <th style="width:9%;">ไฟ LED ปกติ</th>
+                            <th style="width:9%;">Port ทุกช่องใช้ได้</th>
+                            <th style="width:9%;">สายสัญญาณเรียบร้อย</th>
+                            <th style="width:9%;">ความร้อน / พัดลม</th>
+                            <th style="width:9%;">เช็ดทำความสะอาด</th>
+                            <th style="width:9%;">Firmware อัปเดต</th>
+                            <th style="width:9%;">ผลการตรวจ</th>
+                            <th style="width:8%;">หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="docs" t-as="asset">
+                            <tr>
+                                <td style="text-align:center;"><t t-esc="asset_index + 1"/></td>
+                                <td><t t-esc="asset.asset_code or ''"/> / <t t-esc="asset.name"/></td>
+                                <td style="text-align:center;"><t t-esc="asset.category_id.name or '-'"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center; font-size:9px;">□ ผ่าน<br/>□ ไม่ผ่าน</td>
+                                <td></td>
+                            </tr>
+                        </t>
+                        <t t-foreach="range(5)" t-as="i">
+                            <tr>
+                                <td style="text-align:center;"><t t-esc="len(docs) + i + 1"/></td>
+                                <td></td><td></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center;"><div class="check-box"/></td>
+                                <td style="text-align:center; font-size:9px;">□ ผ่าน<br/>□ ไม่ผ่าน</td>
+                                <td></td>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+
+                <!-- หัวข้อตรวจสภาพ Rack โดยรวม -->
+                <div style="border:1px solid #F5CBA7; border-radius:6px; padding:10px; margin-bottom:10px;">
+                    <div style="font-weight:bold; color:#B7770D; margin-bottom:8px; font-size:11px;">สภาพห้อง / ตู้ Rack โดยรวม</div>
+                    <table style="width:100%; font-size:11px;">
+                        <tr>
+                            <td style="width:33%; padding:3px;">□ ระบบปรับอากาศทำงานปกติ</td>
+                            <td style="width:33%; padding:3px;">□ ไม่มีน้ำรั่วหรือความชื้น</td>
+                            <td style="width:34%; padding:3px;">□ สายไฟเป็นระเบียบ</td>
+                        </tr>
+                        <tr>
+                            <td style="padding:3px;">□ ระบบดับเพลิงพร้อมใช้</td>
+                            <td style="padding:3px;">□ UPS พร้อมสำรองไฟ</td>
+                            <td style="padding:3px;">□ ป้ายชื่ออุปกรณ์ครบถ้วน</td>
+                        </tr>
+                    </table>
+                    <div style="margin-top:8px; font-size:11px;">
+                        <strong>อุณหภูมิห้อง:</strong> ........... °C
+                        <span style="margin-left:30px;"><strong>ความชื้น:</strong> ........... %RH</span>
+                    </div>
+                </div>
+
+                <div style="border:1px solid #F5CBA7; border-radius:6px; padding:10px; margin-bottom:10px; font-size:11px;">
+                    <strong style="color:#B7770D;">สรุปผลการตรวจ:</strong>
+                    <span style="margin-left:20px;">จำนวนอุปกรณ์ที่ตรวจ: ............. ชิ้น</span>
+                    <span style="margin-left:20px;">ผ่าน: ............. ชิ้น</span>
+                    <span style="margin-left:20px;">ไม่ผ่าน: ............. ชิ้น</span>
+                </div>
+
+                <div style="margin-top:30px; display:flex; justify-content:space-around;">
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">ผู้ตรวจสอบ<br/>( ............................../....../...... )</div>
+                    </div>
+                    <div style="text-align:center; width:28%;">
+                        <div style="border-bottom:1px dotted #333; height:45px;"/>
+                        <div style="font-size:10px; margin-top:6px;">IT Manager<br/>( ............................../....../...... )</div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </t>
+</template>
+
+<record id="action_report_fm_it_01_10" model="ir.actions.report">
+    <field name="name">FM-IT-01-10 ใบตรวจเช็คตู้อุปกรณ์เครือข่าย</field>
+    <field name="model">it.asset</field>
+    <field name="report_type">qweb-pdf</field>
+    <field name="report_name">itsm_core.report_fm_it_01_10_document</field>
+    <field name="report_file">itsm_core.report_fm_it_01_10_document</field>
+    <field name="print_report_name">'FM-IT-01-10_ตรวจเช็คNetwork_%s' % (datetime.datetime.now().strftime('%Y%m'),)</field>
+    <field name="binding_model_id" ref="model_it_asset"/>
+    <field name="binding_type">report</field>
+</record>
+
+</odoo>

@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ======================================================
+         SLA Policy Views
+         หน้าตั้งค่า SLA ตามระดับ Priority ของ Ticket
+         ====================================================== -->
+    <record id="view_itsm_sla_policy_form" model="ir.ui.view">
+        <field name="name">itsm.sla.policy.form</field>
+        <field name="model">itsm.sla.policy</field>
+        <field name="arch" type="xml">
+            <form string="SLA Policy">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="ชื่อนโยบาย SLA..."/></h1>
+                    </div>
+                    <group>
+                        <group string="การตั้งค่าหลัก">
+                            <!-- ระดับ Priority ที่นโยบายนี้ครอบคลุม -->
+                            <field name="priority_level"/>
+                            <field name="active"/>
+                        </group>
+                        <group string="กำหนดเวลา SLA (ชั่วโมง)">
+                            <!-- เวลาที่กำหนดสำหรับตอบสนองและแก้ไข -->
+                            <field name="response_hours"/>
+                            <field name="resolution_hours"/>
+                            <field name="warning_percent" widget="percentage"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_itsm_sla_policy_list" model="ir.ui.view">
+        <field name="name">itsm.sla.policy.list</field>
+        <field name="model">itsm.sla.policy</field>
+        <field name="arch" type="xml">
+            <list string="SLA Policies" editable="top">
+                <field name="name"/>
+                <field name="priority_level"/>
+                <field name="response_hours" string="ตอบสนอง (ชม.)"/>
+                <field name="resolution_hours" string="แก้ไข (ชม.)"/>
+                <field name="warning_percent" string="เตือนเมื่อ (%)"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_itsm_sla_policy" model="ir.actions.act_window">
+        <field name="name">ตั้งค่า SLA Policy</field>
+        <field name="res_model">itsm.sla.policy</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_itsm_sla_policy"
+              name="ตั้งค่า SLA"
+              parent="menu_itsm_configuration"
+              action="action_itsm_sla_policy"
+              sequence="30"/>
+
+    <!-- ======================================================
+         Checklist Template Views
+         หน้าจัดการ Template ขั้นตอนการซ่อม
+         ====================================================== -->
+    <record id="view_itsm_checklist_template_form" model="ir.ui.view">
+        <field name="name">itsm.checklist.template.form</field>
+        <field name="model">itsm.checklist.template</field>
+        <field name="arch" type="xml">
+            <form string="Checklist Template">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="ชื่อ Template..."/></h1>
+                    </div>
+                    <group>
+                        <field name="problem_type" string="ใช้กับปัญหาประเภท"/>
+                        <field name="active"/>
+                    </group>
+                    <notebook>
+                        <page string="รายการขั้นตอน (Checklist)">
+                            <!-- รายการขั้นตอนที่ต้องทำในการซ่อมประเภทนี้ -->
+                            <field name="item_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" string="รายการที่ต้องทำ"/>
+                                    <field name="is_required" string="จำเป็น"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_itsm_checklist_template_list" model="ir.ui.view">
+        <field name="name">itsm.checklist.template.list</field>
+        <field name="model">itsm.checklist.template</field>
+        <field name="arch" type="xml">
+            <list string="Checklist Templates">
+                <field name="name"/>
+                <field name="problem_type"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_itsm_checklist_template" model="ir.actions.act_window">
+        <field name="name">Checklist Template</field>
+        <field name="res_model">itsm.checklist.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_itsm_checklist_template"
+              name="Checklist Template"
+              parent="menu_itsm_configuration"
+              action="action_itsm_checklist_template"
+              sequence="35"/>
+
+    <!-- ======================================================
+         Ticket Form: เพิ่มแท็บ SLA + Checklist
+         แสดงข้อมูล SLA Status และ Checklist ในหน้า Ticket
+         ====================================================== -->
+    <record id="view_helpdesk_ticket_form_sla" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form.sla</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="itsm_core.view_helpdesk_ticket_form"/>
+        <field name="arch" type="xml">
+            <!-- เพิ่ม SLA Status Bar ใต้ Deadline ในส่วน Header -->
+            <xpath expr="//sheet" position="before">
+                <div class="oe_chatter"/>
+            </xpath>
+
+            <!-- เพิ่มแท็บ SLA และ Checklist ใน Notebook -->
+            <xpath expr="//notebook" position="inside">
+                <!-- แท็บ SLA Timer -->
+                <page string="⏱️ SLA Timer" name="page_sla">
+                    <group>
+                        <group string="กำหนดเวลา SLA">
+                            <field name="deadline" string="วันสุดท้ายที่ต้องแก้ไข"/>
+                            <field name="sla_elapsed_hours" string="เวลาที่ผ่านไป (ชม.)" readonly="1"/>
+                            <field name="sla_progress" string="SLA ที่ใช้ไป (%)" readonly="1" widget="progressbar"/>
+                        </group>
+                        <group string="สถานะ SLA">
+                            <!-- SLA Status แสดงด้วยสี Badge -->
+                            <field name="sla_status" readonly="1"
+                                   decoration-success="sla_status == 'done'"
+                                   decoration-info="sla_status == 'on_time'"
+                                   decoration-warning="sla_status == 'warning'"
+                                   decoration-danger="sla_status == 'breach'"/>
+                            <field name="time_to_repair" string="เวลาที่ใช้ซ่อม MTTR (ชม.)" readonly="1"/>
+                        </group>
+                    </group>
+                </page>
+
+                <!-- แท็บ Checklist ขั้นตอนการซ่อม -->
+                <page string="📋 Checklist ขั้นตอนการซ่อม" name="page_checklist">
+                    <!-- แสดง Progress Bar ของ Checklist -->
+                    <group>
+                        <field name="checklist_progress" string="ความคืบหน้า (%)" widget="progressbar" readonly="1"/>
+                        <div>
+                            <span class="text-muted small">
+                                ทำแล้ว
+                                <field name="checklist_done_count" class="badge badge-success" readonly="1"/>
+                                จากทั้งหมด
+                                <field name="checklist_count" class="badge badge-secondary" readonly="1"/>
+                                รายการ
+                            </span>
+                        </div>
+                    </group>
+                    <!-- รายการ Checklist แบบติ๊กได้ -->
+                    <field name="checklist_ids">
+                        <list editable="bottom" decoration-success="is_done" decoration-muted="is_done">
+                            <field name="sequence" widget="handle"/>
+                            <field name="is_done" string="✓"/>
+                            <field name="name" string="รายการที่ต้องทำ"/>
+                            <field name="is_required" string="จำเป็น"/>
+                            <field name="done_by" string="ทำโดย" readonly="1"/>
+                            <field name="done_date" string="วันที่ทำ" readonly="1"/>
+                            <field name="note" string="หมายเหตุ"/>
+                        </list>
+                    </field>
+                    <div class="mt-2">
+                        <!-- ปุ่มโหลด Template อัตโนมัติ -->
+                        <button name="action_apply_checklist_template" type="object"
+                                string="📋 โหลด Template Checklist อัตโนมัติ"
+                                class="btn btn-secondary btn-sm"
+                                confirm="ระบบจะโหลด Checklist Template ที่ตรงกับประเภทปัญหา รายการที่ยังไม่ได้ทำจะถูกลบออก ยืนยันหรือไม่?"/>
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- List View: เพิ่มคอลัมน์ SLA Status -->
+    <record id="view_helpdesk_ticket_list_sla" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.list.sla</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="inherit_id" ref="itsm_core.view_helpdesk_ticket_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <!-- SLA Status ใน List View แสดงด้วยสีตามสถานะ -->
+                <field name="sla_status" optional="show"
+                       decoration-success="sla_status == 'done'"
+                       decoration-info="sla_status == 'on_time'"
+                       decoration-warning="sla_status == 'warning'"
+                       decoration-danger="sla_status == 'breach'"/>
+                <field name="deadline" optional="show"/>
+                <field name="checklist_progress" optional="show" string="Checklist (%)"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

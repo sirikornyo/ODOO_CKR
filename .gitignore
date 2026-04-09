@@ -1,0 +1,13 @@
+# Odoo project gitignore
+.env
+*.sql
+*.log
+__pycache__/
+*.pyc
+.DS_Store
+.idea/
+.vscode/
+data/
+filestore/
+sessions/
+/odoo.conf

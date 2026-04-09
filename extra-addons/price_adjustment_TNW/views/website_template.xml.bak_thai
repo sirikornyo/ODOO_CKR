@@ -1,0 +1,675 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="price_adjustment_list_template" name="My Price Adjustments">
+        <t t-call="website.layout">
+            <div class="container mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2>My Price Adjustments</h2>
+                    <a href="/price_adjustment/new" class="btn btn-primary">
+                        <i class="fa fa-plus"></i> New Request
+                    </a>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Reference</th>
+                                        <th>Date</th>
+                                        <th>Effective Date</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="adjustments" t-as="adj">
+                                        <tr>
+                                            <td>
+                                                <a t-attf-href="/price_adjustment/view/#{adj.id}">
+                                                    <t t-esc="adj.name"/>
+                                                </a>
+                                            </td>
+                                            <td>
+                                                <span t-field="adj.create_date" t-options='{"widget": "date"}'/>
+                                            </td>
+                                            <td>
+                                                <span t-field="adj.effective_datetime" t-options='{"widget": "datetime"}'/>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="badge bg-#{'success' if adj.state == 'done' else 'warning' if adj.state == 'confirm' else 'secondary'}">
+                                                    <t t-esc="dict(adj._fields['state'].selection).get(adj.state)"/>
+                                                </span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                    <tr t-if="not adjustments">
+                                        <td colspan="4" class="text-center py-4 text-muted">
+                                            No price adjustment requests found.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="price_adjustment_detail_template" name="Price Adjustment Detail">
+        <t t-call="website.layout">
+            <div class="container mt-5">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div class="d-flex align-items-center">
+                        <img t-if="company and company.logo" t-attf-src="data:image/png;base64,#{company.logo}" style="max-height: 80px; margin-right: 20px;" alt="Company Logo"/>
+                        <h2 class="mb-0">
+                            <span class="text-muted">Request: </span>
+                            <t t-esc="adjustment.name"/>
+                        </h2>
+                    </div>
+                    <span t-attf-class="badge bg-#{'success' if adjustment.state == 'done' else 'warning' if adjustment.state == 'confirm' else 'secondary'} fs-6">
+                        <t t-esc="dict(adjustment._fields['state'].selection).get(adjustment.state)"/>
+                    </span>
+                </div>
+
+                <!-- Action Buttons & Reject Modal -->
+                <div class="mb-4">
+                    <!-- Requester Actions -->
+                    <t t-if="adjustment.state in ['draft', 'cancel'] and adjustment.create_uid.id == request.env.user.id">
+                        <a t-attf-href="/price_adjustment/edit/#{adjustment.id}" class="btn btn-secondary me-2">
+                            <i class="fa fa-pencil"></i> แก้ไขคำขอ
+                        </a>
+                        <t t-if="adjustment.state == 'draft'">
+                            <a t-attf-href="/price_adjustment/action/request_verify/#{adjustment.id}" class="btn btn-primary me-2">
+                                <i class="fa fa-paper-plane"></i> ขอการตรวจสอบ (Verify)
+                            </a>
+                        </t>
+                    </t>
+
+                    <!-- Manager Actions -->
+                    <t t-if="adjustment.state == 'to_verify' and request.env.user.has_group('price_adjustment_TNW.group_raw_material_manager')">
+                        <a t-attf-href="/price_adjustment/action/verify/#{adjustment.id}" class="btn btn-success me-2">
+                            <i class="fa fa-check"></i> ตรวจสอบและขออนุมัติ (Verify)
+                        </a>
+                        <button type="button" class="btn btn-danger me-2" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                            <i class="fa fa-times"></i> ปฏิเสธ (Reject)
+                        </button>
+                    </t>
+
+                    <!-- Director Actions -->
+                    <t t-if="adjustment.state == 'to_approve' and request.env.user.has_group('price_adjustment_TNW.group_raw_material_director')">
+                        <a t-attf-href="/price_adjustment/action/approve/#{adjustment.id}" class="btn btn-success me-2">
+                            <i class="fa fa-check-circle"></i> อนุมัติ (Approve)
+                        </a>
+                        <button type="button" class="btn btn-danger me-2" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                            <i class="fa fa-times"></i> ปฏิเสธ (Reject)
+                        </button>
+                    </t>
+                </div>
+
+                <!-- Reject Modal -->
+                <div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <form t-attf-action="/price_adjustment/reject/#{adjustment.id}" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="modal-header">
+                                    <h5 class="modal-title text-danger" id="rejectModalLabel">Reject Price Adjustment</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <div class="mb-3">
+                                        <label for="reject_reason" class="form-label fw-bold">เหตุผลที่ปฏิเสธ (จำเป็น)</label>
+                                        <textarea class="form-control" id="reject_reason" name="reject_reason" rows="3" required="required"></textarea>
+                                    </div>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">ยกเลิก</button>
+                                    <button type="submit" class="btn btn-danger">ยืนยันการปฏิเสธ</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-light">
+                        <strong>ข้อมูลทั่วไป</strong>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p>
+                                    <strong>บริษัท:</strong>
+                                    <t t-esc="adjustment.subsidiary"/>
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <p>
+                                    <strong>วันที่สร้างเอกสาร:</strong>
+                                    <span t-field="adjustment.create_date" t-options='{"widget": "datetime"}'/>
+                                </p>
+                                <p>
+                                    <strong>ผู้ส่งคำขอ:</strong>
+                                    <t t-esc="adjustment.create_uid.name"/>
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <p>
+                                <strong>เหตุผลในการขอปรับราคา:</strong>
+                            </p>
+                            <p class="text-muted">
+                                <t t-esc="adjustment.reason or '-'"/>
+                            </p>
+                        </div>
+                        <div class="mt-3" t-if="adjustment.price_table_filename">
+                            <p>
+                                <strong>ไฟล์แนบ:</strong>
+                                <a t-attf-href="/web/content/raw.material.price.adjustment/#{adjustment.id}/price_table_file/#{adjustment.price_table_filename}?download=false" target="_blank">
+                                    <i class="fa fa-file-pdf-o"></i>
+                                    <t t-esc="adjustment.price_table_filename"/>
+                                </a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm">
+                    <div class="card-header bg-light">
+                        <strong>Adjustment Lines</strong>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered mb-0">
+                                <thead class="table-light">
+                                    <tr class="text-center align-middle">
+                                        <th>ประเภทผู้ขาย</th>
+                                        <th>วันเวลาที่มีผล</th>
+                                        <th>ราคาเดิม (25%)</th>
+                                        <th>ราคาใหม่ (25%)</th>
+                                        <th>ราคาเดิม (30%)</th>
+                                        <th>ราคาใหม่ (30%)</th>
+                                        <th>หมายเหตุ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="adjustment.line_ids" t-as="line">
+                                        <tr class="text-center align-middle">
+                                            <td>
+                                                <t t-esc="line.type_id.name"/>
+                                            </td>
+                                            <td>
+                                                <span t-field="line.effective_datetime" t-options='{"widget": "datetime"}'/>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.current_price_25"/>
+                                            </td>
+                                            <td class="fw-bold">
+                                                <t t-esc="line.price_25"/>
+                                                <t t-if="line.direction_25 == 'up'">
+                                                    <i class="fa fa-arrow-up text-success ms-1"></i>
+                                                </t>
+                                                <t t-if="line.direction_25 == 'down'">
+                                                    <i class="fa fa-arrow-down text-danger ms-1"></i>
+                                                </t>
+                                                <t t-if="line.direction_25 == 'unchanged'">
+                                                    <i class="fa fa-minus text-muted ms-1"></i>
+                                                </t>
+                                            </td>
+                                            <td>
+                                                <t t-esc="line.current_price_30"/>
+                                            </td>
+                                            <td class="fw-bold">
+                                                <t t-esc="line.price_30"/>
+                                                <t t-if="line.direction_30 == 'up'">
+                                                    <i class="fa fa-arrow-up text-success ms-1"></i>
+                                                </t>
+                                                <t t-if="line.direction_30 == 'down'">
+                                                    <i class="fa fa-arrow-down text-danger ms-1"></i>
+                                                </t>
+                                                <t t-if="line.direction_30 == 'unchanged'">
+                                                    <i class="fa fa-minus text-muted ms-1"></i>
+                                                </t>
+                                            </td>
+                                            <td class="text-start">
+                                                <t t-esc="line.remark"/>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 mb-5">
+                    <a href="/price_adjustment" class="btn btn-outline-secondary">
+                        <i class="fa fa-arrow-left"></i> กลับหน้ารายการ
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="price_adjustment_form_template" name="Price Adjustment Request">
+        <t t-call="website.layout">
+            <div class="container-fluid mt-5 px-4">
+                <div class="row justify-content-center">
+                    <div class="col-12">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white">
+                                <!-- Dynamic Logo -->
+                                <div class="text-center py-3">
+                                    <img id="company_logo" src="" style="max-height: 80px;"/>
+                                </div>
+                                <h3 class="card-title text-center text-primary mb-0">Request Price Adjustment</h3>
+                            </div>
+                            <div class="card-body">
+                                <form action="/price_adjustment/submit" method="post" enctype="multipart/form-data" id="price_adjustment_form" onsubmit="return validateForm();">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="existing_id" t-att-value="existing_adjustment.id if existing_adjustment else ''"/>
+
+                                    <!-- Data Container for JS -->
+                                    <div id="price_adjustment_data" class="d-none" t-att-data-price-map="price_map_json" t-att-data-types-list="types_json" t-att-data-default-subsidiary="default_subsidiary" t-att-data-existing-lines="existing_lines_json">
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label for="subsidiary" class="form-label fw-bold">บริษัท</label>
+                                        <select class="form-select form-select-lg" id="subsidiary" name="subsidiary" onchange="onSubsidiaryChange()">
+                                            <t t-foreach="companies" t-as="comp">
+                                                <option t-att-value="comp['name']" t-att-data-id="comp['id']" t-att-selected="comp['name'] == default_subsidiary">
+                                                    <t t-esc="comp['name']"/>
+                                                </option>
+                                            </t>
+                                        </select>
+                                    </div>
+
+                                    <div class="table-responsive mb-3">
+                                        <table class="table table-bordered" id="adjustmentTable">
+                                            <thead class="table-light">
+                                                <tr class="text-center align-middle" style="font-size: 0.9em;">
+                                                    <th style="width: 15%;">ประเภทผู้ขาย</th>
+                                                    <th style="width: 13%;">วันที่ที่มีผล</th>
+                                                    <th style="width: 8%;">ชั่วโมง</th>
+                                                    <th style="width: 8%;">นาที</th>
+                                                    <th style="width: 13%;">ราคาเดิม                                                        <br/>
+(25%)</th>
+                                                    <th style="width: 13%;">ราคาใหม่                                                        <br/>
+(25%)</th>
+                                                    <th style="width: 13%;">ราคาเดิม                                                        <br/>
+(30%)</th>
+                                                    <th style="width: 13%;">ราคาใหม่                                                        <br/>
+(30%)</th>
+                                                    <th style="width: 4%;">ลบ</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="adjustmentBody">
+                                                <!-- Dynamic Rows Here -->
+                                            </tbody>
+                                        </table>
+                                        <button type="button" class="btn btn-outline-primary" onclick="addAdjustmentRow()">
+                                            <i class="fa fa-plus"></i> เพิ่มรายการ
+                                        </button>
+                                    </div>
+
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="price_table_file" class="form-label fw-bold">แนบตารางราคา</label>
+                                            <input type="file" class="form-control" id="price_table_file" name="price_table_file" t-att-required="None if existing_adjustment else 'required'"/>
+                                            <t t-if="existing_adjustment and existing_adjustment.price_table_filename">
+                                                <div class="mt-2 text-muted" style="font-size: 0.9em;">
+                                                    <i class="fa fa-file-pdf-o text-danger"></i> ไฟล์เดิม:                                                    <t t-esc="existing_adjustment.price_table_filename"/>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label for="reason" class="form-label fw-bold">สรุปเหตุผลในการปรับราคา</label>
+                                        <textarea class="form-control" id="reason" name="reason" rows="2">
+                                            <t t-esc="existing_adjustment.reason if existing_adjustment else ''"/>
+                                        </textarea>
+                                    </div>
+
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                        <button type="submit" name="action" value="draft" class="btn btn-outline-secondary btn-lg mb-2 mb-md-0 me-md-2">บันทึกฉบับร่าง (Save Draft)</button>
+                                        <button type="submit" name="action" value="submit" class="btn btn-primary btn-lg">บันทึกและส่งตรวจสอบ (Submit)</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- JAVASCRIPT LOGIC -->
+            <script>
+//                                                                                                                                                                                                                                                                                                                                                                                                                <![CDATA[
+                document.addEventListener("DOMContentLoaded", function() {
+                    var dataDiv = document.getElementById('price_adjustment_data');
+                    if (dataDiv) {
+                        try {
+                            window.priceMap = JSON.parse(dataDiv.dataset.priceMap);
+                            window.typesList = JSON.parse(dataDiv.dataset.typesList);
+                            window.defaultSubsidiary = dataDiv.dataset.defaultSubsidiary;
+                            window.existingLines = JSON.parse(dataDiv.dataset.existingLines || '[]');
+                        } catch(e) {
+                            console.error("Error parsing price data:", e);
+                        }
+                    }
+                    
+                    onSubsidiaryChange(); // Set initial logo
+                    
+                    if (window.existingLines && window.existingLines.length > 0) {
+                        window.existingLines.forEach(function(lineData) {
+                             addAdjustmentRow(lineData);
+                        });
+                    }
+                });
+
+                window.validateForm = function() {
+                    var tbody = document.getElementById('adjustmentBody');
+                    // Check if there are any rows
+                    var trs = tbody ? tbody.querySelectorAll('tr') : [];
+                    if (trs.length === 0) {
+                        alert('กรุณาเพิ่มรายการปรับราคาอย่างน้อย 1 รายการก่อนบันทึก (Please add at least one adjustment row.)');
+                        return false;
+                    }
+                    
+                    // Check if req fields inside tbody have values
+                    var hasValidLine = false;
+                    for (var i = 0; i < trs.length; i++) {
+                        var inputs = trs[i].querySelectorAll('input[required], select[required]');
+                        if (inputs.length > 0) {
+                            hasValidLine = true; 
+                        }
+                        for (var j = 0; j < inputs.length; j++) {
+                            if (!inputs[j].value || inputs[j].value.trim() === '') {
+                                alert('กรุณากรอกข้อมูลในตารางให้ครบถ้วน: วันที่, เวลา, และราคา (Please fill in all required fields in the table details.)');
+                                inputs[j].focus();
+                                return false;
+                            }
+                        }
+                    }
+                    
+                    if (!hasValidLine) {
+                         alert('กรุณาเพิ่มรายการปรับราคาอย่างน้อย 1 รายการก่อนบันทึก (Please add at least one adjustment row.)');
+                         return false;
+                    }
+                    
+                    return true;
+                };
+
+                window.rowCount = 0;
+
+                window.onSubsidiaryChange = function() {
+                    var select = document.getElementById('subsidiary');
+                    var selectedOption = select.options[select.selectedIndex];
+                    var companyId = selectedOption.getAttribute('data-id');
+                    var companyName = select.value;
+
+                    // Update Logo
+                    var logoImg = document.getElementById('company_logo');
+                    logoImg.src = "/web/image?model=res.company&field=logo&id=" + companyId;
+
+                    // Update Existing Prices in Table
+                    updateAllPrices(companyName);
+                };
+
+                window.addAdjustmentRow = function(presetData) {
+                    window.rowCount++;
+                    var tbody = document.getElementById('adjustmentBody');
+                    
+                    // Main Row
+                    var tr1 = document.createElement('tr');
+                    tr1.id = 'row_' + window.rowCount;
+                    
+                    // Type Select
+                    var tdType = document.createElement('td');
+                    var select = document.createElement('select');
+                    select.name = 'type_id_' + window.rowCount;
+                    select.className = 'form-select';
+                    select.required = true;
+                    // Closure to capture current row
+                    (function(r) {
+                        select.onchange = function() { updateRowPrice(r); };
+                    })(window.rowCount);
+                    
+                    var defaultOpt = document.createElement('option');
+                    defaultOpt.value = "";
+                    defaultOpt.text = "เลือกประเภทสินค้า...";
+                    select.appendChild(defaultOpt);
+
+                    window.typesList.forEach(function(t) {
+                        var opt = document.createElement('option');
+                        opt.value = t.id;
+                        opt.text = t.name;
+                        if (presetData && presetData.type_id === t.id) {
+                            opt.selected = true;
+                        }
+                        select.appendChild(opt);
+                    });
+                    tdType.appendChild(select);
+                    tr1.appendChild(tdType);
+
+                    // Date
+                    var tdDate = document.createElement('td');
+                    var targetDate = (presetData && presetData.effective_date) ? presetData.effective_date : '';
+                    tdDate.innerHTML = '<input type="date" class="form-control p-1 text-center" name="effective_date_' + window.rowCount + '" value="' + targetDate + '" required="required"/>';
+                    tr1.appendChild(tdDate);
+
+                    // Hour
+                    var tdHour = document.createElement('td');
+                    var selectHour = document.createElement('select');
+                    selectHour.name = 'effective_hour_' + window.rowCount;
+                    selectHour.className = 'form-select p-1 text-center';
+                    selectHour.required = true;
+                    var targetHour = (presetData && typeof presetData.effective_hour !== 'undefined') ? presetData.effective_hour : null;
+                    
+                    var defaultHourOpt = document.createElement('option');
+                    defaultHourOpt.value = "";
+                    defaultHourOpt.text = "-";
+                    selectHour.appendChild(defaultHourOpt);
+
+                    for(var h=0; h<24; h++) {
+                        var optH = document.createElement('option');
+                        var hStr = h < 10 ? '0' + h : '' + h;
+                        optH.value = hStr;
+                        optH.text = hStr;
+                        if(targetHour !== null && h === parseInt(targetHour)) optH.selected = true; 
+                        selectHour.appendChild(optH);
+                    }
+                    tdHour.appendChild(selectHour);
+                    tr1.appendChild(tdHour);
+
+                    // Minute
+                    var tdMin = document.createElement('td');
+                    var selectMin = document.createElement('select');
+                    selectMin.name = 'effective_minute_' + window.rowCount;
+                    selectMin.className = 'form-select p-1 text-center';
+                    selectMin.required = true;
+                    var targetMin = (presetData && typeof presetData.effective_minute !== 'undefined') ? presetData.effective_minute : null;
+                    
+                    var defaultMinOpt = document.createElement('option');
+                    defaultMinOpt.value = "";
+                    defaultMinOpt.text = "-";
+                    selectMin.appendChild(defaultMinOpt);
+
+                    for(var m=0; m<60; m+=5) {
+                        var optM = document.createElement('option');
+                        var mStr = m < 10 ? '0' + m : '' + m;
+                        optM.value = mStr;
+                        optM.text = mStr;
+                        if(targetMin !== null && m === parseInt(targetMin)) optM.selected = true;
+                        selectMin.appendChild(optM);
+                    }
+                    tdMin.appendChild(selectMin);
+                    tr1.appendChild(tdMin);
+
+                    // Current 25
+                    var tdCur25 = document.createElement('td');
+                    tdCur25.className = 'text-center align-middle bg-light';
+                    tdCur25.id = 'cur_25_' + window.rowCount;
+                    tdCur25.innerHTML = '0.0 <input type="hidden" name="current_price_25_' + 
+                                        window.rowCount + '" value="0.0"/>';
+                    tr1.appendChild(tdCur25);
+
+                    // New 25
+                    var tdNew25 = document.createElement('td');
+                    var targetPrice25 = (presetData && typeof presetData.price_25 !== 'undefined') ? presetData.price_25 : '';
+                    // Closure to capture current row
+                    (function(r) {
+                        tdNew25.className = "text-nowrap";
+                        tdNew25.innerHTML = '<div class="input-group">' +
+                            '<input type="number" step="0.01" class="form-control" name="price_25_' + r + '" value="' + targetPrice25 + '" required onchange="updateRowPrice(' + r + ')"/>' +
+                            '<span class="input-group-text bg-white border-start-0"><i id="arrow_25_' + r + '" class="fa fa-fw"></i></span>' +
+                            '</div>';
+                    })(window.rowCount);
+                    tr1.appendChild(tdNew25);
+
+                    // Current 30
+                    var tdCur30 = document.createElement('td');
+                    tdCur30.className = 'text-center align-middle bg-light';
+                    tdCur30.id = 'cur_30_' + window.rowCount;
+                    tdCur30.innerHTML = '0.0 <input type="hidden" name="current_price_30_' + 
+                                        window.rowCount + '" value="0.0"/>';
+                    tr1.appendChild(tdCur30);
+
+                    // New 30
+                    var tdNew30 = document.createElement('td');
+                    var targetPrice30 = (presetData && typeof presetData.price_30 !== 'undefined') ? presetData.price_30 : '';
+                    // Closure to capture current row
+                    (function(r) {
+                        tdNew30.className = "text-nowrap";
+                        tdNew30.innerHTML = '<div class="input-group">' +
+                            '<input type="number" step="0.01" class="form-control" name="price_30_' + r + '" value="' + targetPrice30 + '" required onchange="updateRowPrice(' + r + ')"/>' +
+                            '<span class="input-group-text bg-white border-start-0"><i id="arrow_30_' + r + '" class="fa fa-fw"></i></span>' +
+                            '</div>';
+                    })(window.rowCount);
+                    tr1.appendChild(tdNew30);
+
+                    // Action (Delete)
+                    var tdAction = document.createElement('td');
+                    tdAction.className = 'text-center align-middle';
+                    tdAction.innerHTML = '<button type="button" class="btn btn-sm btn-outline-danger" onclick="removeRow(' + window.rowCount + ')"><i class="fa fa-trash"></i></button>';
+                    tr1.appendChild(tdAction);
+
+                    tbody.appendChild(tr1);
+
+                    // Remark Row (Below)
+                    var tr2 = document.createElement('tr');
+                    tr2.id = 'remark_row_' + window.rowCount;
+                    var targetRemark = (presetData && typeof presetData.remark !== 'undefined') ? presetData.remark : '';
+                    tr2.innerHTML = '<td colspan="9" class="p-0 border-0"><div class="input-group input-group-sm p-1"><span class="input-group-text">เหตุผล:</span><input type="text" class="form-control" name="remark_' + window.rowCount + '" value="' + targetRemark + '" placeholder="ระบุเหตุผล (ถ้ามี)"/></div></td>';
+                    tbody.appendChild(tr2);
+                    
+                    // Initialize Prices if this was preset
+                    if (presetData) {
+                        setTimeout(function() {
+                             updateRowPrice(window.rowCount);
+                        }, 50);
+                    }
+                };
+
+                window.removeRow = function(id) {
+                    var r1 = document.getElementById('row_' + id);
+                    var r2 = document.getElementById('remark_row_' + id);
+                    if (r1) r1.remove();
+                    if (r2) r2.remove();
+                };
+
+                window.updateRowPrice = function(id) {
+                    var companyName = document.getElementById('subsidiary').value;
+                    var typeSelect = document.querySelector('select[name="type_id_' + id + '"]');
+                    var typeId = typeSelect.value;
+                    
+                    var cur25Elem = document.getElementById('cur_25_' + id);
+                    var cur30Elem = document.getElementById('cur_30_' + id);
+                    
+                    var arrow25 = document.getElementById('arrow_25_' + id);
+                    var arrow30 = document.getElementById('arrow_30_' + id);
+
+                    var new25Input = document.querySelector('input[name="price_25_' + id + '"]');
+                    var new30Input = document.querySelector('input[name="price_30_' + id + '"]');
+
+                    var cur25Val = 0.0;
+                    var cur30Val = 0.0;
+
+                    if (typeId && window.priceMap[companyName] && window.priceMap[companyName][typeId]) {
+                        var p = window.priceMap[companyName][typeId];
+                        cur25Val = p.p25 || 0.0;
+                        cur30Val = p.p30 || 0.0;
+                    } 
+                    
+                    cur25Elem.innerHTML = cur25Val + ' <input type="hidden" name="current_price_25_' + 
+                                          id + '" value="' + cur25Val + '"/>';
+                    cur30Elem.innerHTML = cur30Val + ' <input type="hidden" name="current_price_30_' + 
+                                          id + '" value="' + cur30Val + '"/>';
+
+                    // --- 25% Logic ---
+                    var new25Val = parseFloat(new25Input.value) || 0.0;
+                    // If 0, treat as unchanged
+                    if (new25Val === 0) new25Val = cur25Val;
+
+                    if (new25Val > cur25Val && cur25Val > 0) {
+                        arrow25.className = "fa fa-arrow-up text-success";
+                    } else if (new25Val < cur25Val && cur25Val > 0) {
+                        arrow25.className = "fa fa-arrow-down text-danger";
+                    } else {
+                        arrow25.className = "fa fa-fw"; // Clear
+                    }
+
+                    // --- 30% Logic ---
+                    var new30Val = parseFloat(new30Input.value) || 0.0;
+                    if (new30Val === 0) new30Val = cur30Val;
+
+                    if (new30Val > cur30Val && cur30Val > 0) {
+                        arrow30.className = "fa fa-arrow-up text-success";
+                    } else if (new30Val < cur30Val && cur30Val > 0) {
+                        arrow30.className = "fa fa-arrow-down text-danger";
+                    } else {
+                        arrow30.className = "fa fa-fw"; // Clear
+                    }
+                };
+
+                window.updateAllPrices = function(companyName) {
+                    // Update all existing rows for the new company
+                    for (var i = 1; i <= window.rowCount; i++) {
+                        // Check if row exists
+                        if (document.getElementById('row_' + i)) {
+                            updateRowPrice(i);
+                        }
+                    }
+                };
+
+                window.onload = function() {
+                    // Initial logo and prices update
+                    window.onSubsidiaryChange();
+                };
+                //]]>
+            </script>
+        </t>
+    </template>
+
+    <template id="price_adjustment_success_template" name="Request Submitted">
+        <t t-call="website.layout">
+            <div class="container mt-5 text-center">
+                <div class="card shadow-sm">
+                    <div class="card-body">
+                        <h1 class="text-success">
+                            <i class="fa fa-check-circle"></i> Success!</h1>
+                        <p class="lead">Your Price Adjustment Request <strong>
+                            <t t-esc="adjustment.name"/>
+                        </strong> has been submitted.</p>
+                    <div class="d-grid gap-2 d-md-block">
+                        <a href="/price_adjustment" class="btn btn-outline-secondary">Back to List</a>
+                        <a href="/price_adjustment/new" class="btn btn-primary">Submit Another Request</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</template>
+</odoo>

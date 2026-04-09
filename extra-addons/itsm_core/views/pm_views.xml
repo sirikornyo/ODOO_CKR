@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View สำหรับ PM Schedule -->
+    <record id="view_pm_schedule_tree" model="ir.ui.view">
+        <field name="name">pm.schedule.tree</field>
+        <field name="model">pm.schedule</field>
+        <field name="arch" type="xml">
+            <list string="PM Schedules">
+                <field name="name"/>
+                <field name="asset_id"/>
+                <field name="technician_id"/>
+                <field name="frequency"/>
+                <field name="last_pm_date"/>
+                <field name="next_pm_date"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View สำหรับ PM Schedule -->
+    <record id="view_pm_schedule_form" model="ir.ui.view">
+        <field name="name">pm.schedule.form</field>
+        <field name="model">pm.schedule</field>
+        <field name="arch" type="xml">
+            <form string="PM Schedule">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Schedule Description..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="asset_id"/>
+                            <field name="technician_id"/>
+                        </group>
+                        <group>
+                            <field name="frequency"/>
+                            <field name="last_pm_date"/>
+                            <field name="next_pm_date"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Calendar View สำหรับ PM Schedule -->
+    <record id="view_pm_schedule_calendar" model="ir.ui.view">
+        <field name="name">pm.schedule.calendar</field>
+        <field name="model">pm.schedule</field>
+        <field name="arch" type="xml">
+            <calendar string="PM Calendar" date_start="next_pm_date" color="technician_id" mode="month">
+                <field name="name"/>
+                <field name="asset_id"/>
+            </calendar>
+        </field>
+    </record>
+
+    <!-- Action สำหรับเปิด PM Schedule -->
+    <record id="action_pm_schedule" model="ir.actions.act_window">
+        <field name="name">PM Schedules</field>
+        <field name="res_model">pm.schedule</field>
+        <field name="view_mode">list,form,calendar</field>
+    </record>
+
+    <!-- Action สำหรับเปิด PM Calendar (โฟกัสที่ calendar view) -->
+    <record id="action_pm_calendar" model="ir.actions.act_window">
+        <field name="name">PM Calendar</field>
+        <field name="res_model">pm.schedule</field>
+        <field name="view_mode">calendar,list,form</field>
+    </record>
+</odoo>

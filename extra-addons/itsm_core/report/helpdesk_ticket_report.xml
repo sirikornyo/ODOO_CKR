@@ -1,0 +1,353 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- =========================================
+         QWeb Report Template สำหรับพิมพ์รายงานแจ้งซ่อม (PDF)
+         รองรับทั้งใบเดี่ยว (Single Ticket) และรายการรวม (List)
+         ออกแบบฟอร์มให้สวยงาม พร้อมหัวกระดาษ ตาราง และสรุป
+    ========================================= -->
+
+    <!-- === 1. รายงานสรุปรายการแจ้งซ่อม (หลายรายการ / List Report) === -->
+    <template id="report_helpdesk_ticket_list_document">
+        <t t-call="web.html_container">
+            <t t-call="web.external_layout">
+                <style>
+                    .page {
+                        font-family: 'Noto Sans Thai', 'Garuda', 'Inter', sans-serif !important;
+                        line-height: normal;
+                    }
+                    th, td {
+                        vertical-align: middle !important;
+                    }
+                </style>
+                <div class="page">
+
+                    <!-- หัวเรื่องรายงาน -->
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <h2 style="color: #1B4F72; margin-bottom: 5px;">
+                            <strong>รายงานสรุปรายการแจ้งซ่อม / บริการ</strong>
+                        </h2>
+                        <p style="color: #7F8C8D; font-size: 11px; margin: 0;">
+                            IT Service Management Report
+                        </p>
+                        <hr style="border: 2px solid #2E86C1; width: 60%; margin: 10px auto;"/>
+                    </div>
+
+                    <!-- ข้อมูลสรุป -->
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 11px;">
+                        <div>
+                            <strong style="color: #2C3E50;">วันที่พิมพ์:</strong>
+                            <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%d/%m/%Y %H:%M')"/>
+                        </div>
+                        <div>
+                            <strong style="color: #2C3E50;">จำนวนทั้งหมด:</strong>
+                            <span t-esc="len(docs)"/> รายการ
+                        </div>
+                    </div>
+
+                    <!-- ตารางรายการแจ้งซ่อม -->
+                    <table class="table table-sm" style="border-collapse: collapse; width: 100%; font-size: 10px;">
+                        <thead>
+                            <tr style="background-color: #2E86C1; color: white;">
+                                <th style="padding: 8px; text-align: center; border: 1px solid #1B4F72; width: 5%;">ลำดับ</th>
+                                <th style="padding: 8px; text-align: center; border: 1px solid #1B4F72; width: 12%;">วันที่แจ้ง</th>
+                                <th style="padding: 8px; text-align: left; border: 1px solid #1B4F72; width: 25%;">หัวข้อแจ้งซ่อม</th>
+                                <th style="padding: 8px; text-align: left; border: 1px solid #1B4F72; width: 15%;">ผู้แจ้ง</th>
+                                <th style="padding: 8px; text-align: left; border: 1px solid #1B4F72; width: 13%;">ทรัพย์สินไอที</th>
+                                <th style="padding: 8px; text-align: center; border: 1px solid #1B4F72; width: 10%;">ประเภท</th>
+                                <th style="padding: 8px; text-align: center; border: 1px solid #1B4F72; width: 8%;">สถานะ</th>
+                                <th style="padding: 8px; text-align: right; border: 1px solid #1B4F72; width: 12%;">ค่าใช้จ่าย</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <t t-set="total_cost" t-value="0"/>
+                            <t t-foreach="docs" t-as="ticket">
+                                <t t-set="total_cost" t-value="total_cost + (ticket.repair_cost or 0)"/>
+                                <tr t-attf-style="background-color: #{ 'white' if ticket_index % 2 == 0 else '#EBF5FB' };">
+                                    <td style="padding: 6px; text-align: center; border: 1px solid #D5D8DC;">
+                                        <t t-esc="ticket_index + 1"/>
+                                    </td>
+                                    <td style="padding: 6px; text-align: center; border: 1px solid #D5D8DC;">
+                                        <t t-if="ticket.create_date">
+                                            <t t-esc="context_timestamp(ticket.create_date).strftime('%d/%m/%Y')"/>
+                                        </t>
+                                    </td>
+                                    <td style="padding: 6px; text-align: left; border: 1px solid #D5D8DC;">
+                                        <t t-esc="ticket.name"/>
+                                    </td>
+                                    <td style="padding: 6px; text-align: left; border: 1px solid #D5D8DC;">
+                                        <t t-esc="ticket.partner_id.name or '-'"/>
+                                    </td>
+                                    <td style="padding: 6px; text-align: left; border: 1px solid #D5D8DC;">
+                                        <t t-esc="ticket.asset_id.name or '-'"/>
+                                    </td>
+                                    <td style="padding: 6px; text-align: center; border: 1px solid #D5D8DC;">
+                                        <!-- แสดงประเภทปัญหาเป็น badge สีเพื่อดูง่าย -->
+                                        <span t-if="ticket.problem_type == 'hardware'" class="badge" style="background-color: #E74C3C; color: white; padding: 2px 6px; border-radius: 3px;">Hardware</span>
+                                        <span t-if="ticket.problem_type == 'software'" class="badge" style="background-color: #3498DB; color: white; padding: 2px 6px; border-radius: 3px;">Software</span>
+                                        <span t-if="ticket.problem_type == 'network'" class="badge" style="background-color: #F39C12; color: white; padding: 2px 6px; border-radius: 3px;">Network</span>
+                                        <span t-if="ticket.problem_type == 'printer'" class="badge" style="background-color: #9B59B6; color: white; padding: 2px 6px; border-radius: 3px;">Printer</span>
+                                        <span t-if="ticket.problem_type == 'other'" class="badge" style="background-color: #95A5A6; color: white; padding: 2px 6px; border-radius: 3px;">อื่นๆ</span>
+                                        <span t-if="not ticket.problem_type">-</span>
+                                    </td>
+                                    <td style="padding: 6px; text-align: center; border: 1px solid #D5D8DC;">
+                                        <!-- แสดงสถานะเป็น badge สีเพื่อแยกสถานะ -->
+                                        <span t-if="ticket.state == 'new'" class="badge" style="background-color: #3498DB; color: white; padding: 2px 6px; border-radius: 3px;">ใหม่</span>
+                                        <span t-if="ticket.state == 'in_progress'" class="badge" style="background-color: #F39C12; color: white; padding: 2px 6px; border-radius: 3px;">ดำเนินการ</span>
+                                        <span t-if="ticket.state == 'solved'" class="badge" style="background-color: #27AE60; color: white; padding: 2px 6px; border-radius: 3px;">แก้ไขแล้ว</span>
+                                        <span t-if="ticket.state == 'cancelled'" class="badge" style="background-color: #95A5A6; color: white; padding: 2px 6px; border-radius: 3px;">ยกเลิก</span>
+                                    </td>
+                                    <td style="padding: 6px; text-align: right; border: 1px solid #D5D8DC;">
+                                        <t t-esc="'{:,.2f}'.format(ticket.repair_cost or 0)"/> ฿
+                                    </td>
+                                </tr>
+                            </t>
+                        </tbody>
+                        <!-- แถวสรุปรวม -->
+                        <tfoot>
+                            <tr style="background-color: #1E8449; color: white; font-weight: bold;">
+                                <td colspan="7" style="padding: 8px; text-align: right; border: 1px solid #145A32;">
+                                    รวมค่าใช้จ่ายทั้งหมด
+                                </td>
+                                <td style="padding: 8px; text-align: right; border: 1px solid #145A32;">
+                                    <t t-esc="'{:,.2f}'.format(total_cost)"/> ฿
+                                </td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <!-- สถิติสรุปท้ายรายงาน -->
+                    <div style="margin-top: 25px; page-break-inside: avoid;">
+                        <h4 style="color: #1B4F72; border-bottom: 2px solid #2E86C1; padding-bottom: 5px;">
+                            สรุปสถิติ
+                        </h4>
+                        <div style="display: flex; gap: 30px; margin-top: 10px;">
+                            <!-- สถิติตามสถานะ -->
+                            <div style="flex: 1;">
+                                <table class="table table-sm" style="font-size: 10px; width: 100%;">
+                                    <thead>
+                                        <tr style="background-color: #AED6F1;">
+                                            <th style="padding: 5px; border: 1px solid #85C1E9;">สถานะ</th>
+                                            <th style="padding: 5px; text-align: center; border: 1px solid #85C1E9;">จำนวน</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td style="padding: 4px; border: 1px solid #D5D8DC;">แจ้งใหม่</td>
+                                            <td style="padding: 4px; text-align: center; border: 1px solid #D5D8DC;">
+                                                <t t-esc="len([t for t in docs if t.state == 'new'])"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 4px; border: 1px solid #D5D8DC;">กำลังดำเนินการ</td>
+                                            <td style="padding: 4px; text-align: center; border: 1px solid #D5D8DC;">
+                                                <t t-esc="len([t for t in docs if t.state == 'in_progress'])"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 4px; border: 1px solid #D5D8DC;">แก้ไขแล้ว</td>
+                                            <td style="padding: 4px; text-align: center; border: 1px solid #D5D8DC;">
+                                                <t t-esc="len([t for t in docs if t.state == 'solved'])"/>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td style="padding: 4px; border: 1px solid #D5D8DC;">ยกเลิก</td>
+                                            <td style="padding: 4px; text-align: center; border: 1px solid #D5D8DC;">
+                                                <t t-esc="len([t for t in docs if t.state == 'cancelled'])"/>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ลงชื่อ -->
+                    <div style="margin-top: 50px; display: flex; justify-content: space-between; font-size: 13px;">
+                        <div style="text-align: center; width: 45%;">
+                            <div style="border-bottom: 1px dotted #2C3E50; height: 50px;"></div>
+                            <p style="margin-top: 10px; line-height: 2.2; font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important;">ผู้จัดทำรายงาน</p>
+                        </div>
+                        <div style="text-align: center; width: 45%;">
+                            <div style="border-bottom: 1px dotted #2C3E50; height: 50px;"></div>
+                            <p style="margin-top: 10px; line-height: 2.2; font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important;">ผู้ตรวจสอบ</p>
+                        </div>
+                    </div>
+
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- === 2. รายงานใบแจ้งซ่อมรายเดี่ยว (Single Ticket Detail Report) === -->
+    <template id="report_helpdesk_ticket_detail_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="ticket">
+                <t t-call="web.external_layout">
+                    <style>
+                        .page {
+                            font-family: 'Noto Sans Thai', 'Garuda', 'Inter', sans-serif !important;
+                            line-height: normal;
+                        }
+                    </style>
+                    <div class="page">
+
+                        <!-- หัวเรื่อง -->
+                        <div style="text-align: center; margin-bottom: 15px;">
+                            <h2 style="color: #1B4F72; margin-bottom: 3px;">
+                                <strong>ใบแจ้งซ่อม / IT Service Request</strong>
+                            </h2>
+                            <hr style="border: 2px solid #2E86C1; width: 50%; margin: 8px auto;"/>
+                        </div>
+
+                        <!-- กล่องข้อมูลหลัก -->
+                        <div style="border: 2px solid #2E86C1; border-radius: 10px; padding: 20px; margin-bottom: 20px;">
+
+                            <!-- หัวข้อแจ้งซ่อม -->
+                            <div style="background-color: #2E86C1; color: white; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px;">
+                                <h3 style="margin: 0; font-size: 16px;">
+                                    <t t-esc="ticket.name"/>
+                                </h3>
+                            </div>
+
+                            <!-- ข้อมูลแจ้งซ่อม 2 คอลัมน์ -->
+                            <table style="width: 100%; font-size: 11px; border-collapse: collapse;">
+                                <tr>
+                                    <td style="width: 50%; padding: 8px; vertical-align: top;">
+                                        <table style="width: 100%;">
+                                            <tr>
+                                                <td style="padding: 5px; color: #7F8C8D; width: 40%;"><strong>วันที่แจ้ง:</strong></td>
+                                                <td style="padding: 5px;">
+                                                    <t t-if="ticket.create_date">
+                                                        <t t-esc="context_timestamp(ticket.create_date).strftime('%d/%m/%Y %H:%M')"/>
+                                                    </t>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 5px; color: #7F8C8D;"><strong>ผู้แจ้ง:</strong></td>
+                                                <td style="padding: 5px;"><t t-esc="ticket.partner_id.name or '-'"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 5px; color: #7F8C8D;"><strong>อีเมล:</strong></td>
+                                                <td style="padding: 5px;"><t t-esc="ticket.partner_email or '-'"/></td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 5px; color: #7F8C8D;"><strong>ทรัพย์สินไอที:</strong></td>
+                                                <td style="padding: 5px;"><t t-esc="ticket.asset_id.name or '-'"/></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                    <td style="width: 50%; padding: 8px; vertical-align: top;">
+                                        <table style="width: 100%;">
+                                            <tr>
+                                                <td style="padding: 5px; color: #7F8C8D; width: 40%;"><strong>ประเภทปัญหา:</strong></td>
+                                                <td style="padding: 5px;">
+                                                    <span t-if="ticket.problem_type == 'hardware'" style="background-color: #E74C3C; color: white; padding: 2px 8px; border-radius: 4px;">Hardware</span>
+                                                    <span t-if="ticket.problem_type == 'software'" style="background-color: #3498DB; color: white; padding: 2px 8px; border-radius: 4px;">Software</span>
+                                                    <span t-if="ticket.problem_type == 'network'" style="background-color: #F39C12; color: white; padding: 2px 8px; border-radius: 4px;">Network</span>
+                                                    <span t-if="ticket.problem_type == 'printer'" style="background-color: #9B59B6; color: white; padding: 2px 8px; border-radius: 4px;">Printer</span>
+                                                    <span t-if="ticket.problem_type == 'other'" style="background-color: #95A5A6; color: white; padding: 2px 8px; border-radius: 4px;">อื่นๆ</span>
+                                                    <span t-if="not ticket.problem_type">-</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 5px; color: #7F8C8D;"><strong>ระดับความสำคัญ:</strong></td>
+                                                <td style="padding: 5px;">
+                                                    <span t-if="ticket.priority_level == 'low'" style="background-color: #27AE60; color: white; padding: 2px 8px; border-radius: 4px;">ต่ำ</span>
+                                                    <span t-if="ticket.priority_level == 'medium'" style="background-color: #F39C12; color: white; padding: 2px 8px; border-radius: 4px;">ปานกลาง</span>
+                                                    <span t-if="ticket.priority_level == 'high'" style="background-color: #E67E22; color: white; padding: 2px 8px; border-radius: 4px;">สูง</span>
+                                                    <span t-if="ticket.priority_level == 'critical'" style="background-color: #E74C3C; color: white; padding: 2px 8px; border-radius: 4px;">วิกฤต</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 5px; color: #7F8C8D;"><strong>สถานะ:</strong></td>
+                                                <td style="padding: 5px;">
+                                                    <span t-if="ticket.state == 'new'" style="background-color: #3498DB; color: white; padding: 2px 8px; border-radius: 4px;">ใหม่</span>
+                                                    <span t-if="ticket.state == 'in_progress'" style="background-color: #F39C12; color: white; padding: 2px 8px; border-radius: 4px;">กำลังดำเนินการ</span>
+                                                    <span t-if="ticket.state == 'solved'" style="background-color: #27AE60; color: white; padding: 2px 8px; border-radius: 4px;">แก้ไขแล้ว</span>
+                                                    <span t-if="ticket.state == 'cancelled'" style="background-color: #95A5A6; color: white; padding: 2px 8px; border-radius: 4px;">ยกเลิก</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td style="padding: 5px; color: #7F8C8D;"><strong>เจ้าหน้าที่:</strong></td>
+                                                <td style="padding: 5px;"><t t-esc="ticket.user_id.name or 'ยังไม่กำหนด'"/></td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+
+                        <!-- รายละเอียดปัญหา -->
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="color: #1B4F72; border-bottom: 2px solid #AED6F1; padding-bottom: 5px;">
+                                รายละเอียดปัญหา
+                            </h4>
+                            <div style="background-color: #F8F9F9; border-left: 4px solid #2E86C1; padding: 12px 15px; border-radius: 0 8px 8px 0; min-height: 60px; font-size: 11px;">
+                                <t t-if="ticket.description">
+                                    <t t-esc="ticket.description"/>
+                                </t>
+                                <t t-else="">
+                                    <span style="color: #BDC3C7; font-style: italic;">ไม่ได้ระบุรายละเอียด</span>
+                                </t>
+                            </div>
+                        </div>
+
+                        <!-- ค่าใช้จ่าย -->
+                        <div style="margin-bottom: 20px;">
+                            <h4 style="color: #1B4F72; border-bottom: 2px solid #AED6F1; padding-bottom: 5px;">
+                                ค่าใช้จ่ายในการซ่อม
+                            </h4>
+                            <div style="background-color: #EAFAF1; border: 1px solid #27AE60; padding: 15px; border-radius: 8px; text-align: center;">
+                                <span style="font-size: 24px; font-weight: bold; color: #1E8449;">
+                                    <t t-esc="'{:,.2f}'.format(ticket.repair_cost or 0)"/> บาท
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- ลงชื่อ -->
+                        <div style="margin-top: 60px; display: flex; justify-content: space-between; font-size: 13px;">
+                            <div style="text-align: center; width: 30%;">
+                                <div style="border-bottom: 1px dotted #2C3E50; height: 50px;"></div>
+                                <p style="margin-top: 10px; line-height: 2.2; font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important;">ผู้แจ้ง</p>
+                            </div>
+                            <div style="text-align: center; width: 30%;">
+                                <div style="border-bottom: 1px dotted #2C3E50; height: 50px;"></div>
+                                <p style="margin-top: 10px; line-height: 2.2; font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important;">ช่างเทคนิค</p>
+                            </div>
+                            <div style="text-align: center; width: 30%;">
+                                <div style="border-bottom: 1px dotted #2C3E50; height: 50px;"></div>
+                                <p style="margin-top: 10px; line-height: 2.2; font-family: 'Noto Sans Thai', 'Garuda', sans-serif !important;">ผู้อนุมัติ</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <!-- === 3. Report Action สำหรับรายงานสรุปรายการ (List) === -->
+    <record id="action_report_helpdesk_ticket_list" model="ir.actions.report">
+        <field name="name">รายงานสรุปรายการแจ้งซ่อม</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">itsm_core.report_helpdesk_ticket_list_document</field>
+        <field name="report_file">itsm_core.report_helpdesk_ticket_list_document</field>
+        <field name="print_report_name">'รายงานสรุปแจ้งซ่อม_%s' % (object.create_date.strftime('%Y%m%d') if object.create_date else 'report')</field>
+        <field name="binding_model_id" ref="model_helpdesk_ticket"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- === 4. Report Action สำหรับใบแจ้งซ่อมรายเดี่ยว (Detail) === -->
+    <record id="action_report_helpdesk_ticket_detail" model="ir.actions.report">
+        <field name="name">ใบแจ้งซ่อม (รายละเอียด)</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">itsm_core.report_helpdesk_ticket_detail_document</field>
+        <field name="report_file">itsm_core.report_helpdesk_ticket_detail_document</field>
+        <field name="print_report_name">'ใบแจ้งซ่อม_%s_%s' % (object.name, object.create_date.strftime('%Y%m%d') if object.create_date else 'report')</field>
+        <field name="binding_model_id" ref="model_helpdesk_ticket"/>
+        <field name="binding_type">report</field>
+    </record>
+
+</odoo>

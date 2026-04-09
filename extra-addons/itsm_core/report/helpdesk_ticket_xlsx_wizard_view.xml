@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- =========================================
+         Wizard Form: Export รายการแจ้งซ่อมเป็น Excel
+         แสดงตัวกรองวันที่ สถานะ และประเภทปัญหา
+         ก่อนกด export ได้
+    ========================================= -->
+    <record id="view_helpdesk_ticket_xlsx_wizard_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.xlsx.wizard.form</field>
+        <field name="model">helpdesk.ticket.xlsx.wizard</field>
+        <field name="arch" type="xml">
+            <form string="📊 Export รายการแจ้งซ่อมเป็น Excel">
+                <group>
+                    <group string="📅 ช่วงวันที่">
+                        <field name="date_from" string="จากวันที่"/>
+                        <field name="date_to" string="ถึงวันที่"/>
+                    </group>
+                    <group string="🔍 ตัวกรอง">
+                        <field name="state_filter" string="สถานะ"/>
+                        <field name="problem_type_filter" string="ประเภทปัญหา"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_export_xlsx" string="📥 ดาวน์โหลด Excel" type="object" class="btn-primary"/>
+                    <button string="ยกเลิก" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action สำหรับเปิด Wizard Export Excel -->
+    <record id="action_helpdesk_ticket_xlsx_wizard" model="ir.actions.act_window">
+        <field name="name">📊 Export Excel รายการแจ้งซ่อม</field>
+        <field name="res_model">helpdesk.ticket.xlsx.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

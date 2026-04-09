@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View สำหรับ Asset Category -->
+    <record id="view_it_asset_category_tree" model="ir.ui.view">
+        <field name="name">it.asset.category.tree</field>
+        <field name="model">it.asset.category</field>
+        <field name="arch" type="xml">
+            <list string="Asset Categories">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View สำหรับ Asset Category -->
+    <record id="view_it_asset_category_form" model="ir.ui.view">
+        <field name="name">it.asset.category.form</field>
+        <field name="model">it.asset.category</field>
+        <field name="arch" type="xml">
+            <form string="Asset Category">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action สำหรับเปิด Asset Category -->
+    <record id="action_it_asset_category" model="ir.actions.act_window">
+        <field name="name">Asset Categories</field>
+        <field name="res_model">it.asset.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- ITSM Issue Detail Views -->
+    <record id="view_itsm_issue_detail_tree" model="ir.ui.view">
+        <field name="name">itsm.issue.detail.tree</field>
+        <field name="model">itsm.issue.detail</field>
+        <field name="arch" type="xml">
+            <list string="Problem Details Options" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="problem_category_id"/>
+                <field name="problem_type" optional="hide"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_itsm_issue_detail" model="ir.actions.act_window">
+        <field name="name">Problem Details Options</field>
+        <field name="res_model">itsm.issue.detail</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                เพิ่มหัวข้อรายละเอียดปัญหาเพื่อให้ผู้ใช้งานเลือกจาก Dropdown ในหน้าแจ้งซ่อม
+            </p>
+        </field>
+    </record>
+
+    <!-- ITSM Problem Category Views -->
+    <record id="view_itsm_problem_category_tree" model="ir.ui.view">
+        <field name="name">itsm.problem.category.tree</field>
+        <field name="model">itsm.problem.category</field>
+        <field name="arch" type="xml">
+            <list string="Problem Categories" editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_itsm_problem_category" model="ir.actions.act_window">
+        <field name="name">หมวดหมู่ปัญหา (Problem Categories)</field>
+        <field name="res_model">itsm.problem.category</field>
+        <field name="view_mode">list</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                สร้างหมวดหมู่ปัญหาใหม่ เช่น ฮาร์ดแวร์, ซอฟต์แวร์, เครือข่าย
+            </p>
+        </field>
+    </record>
+</odoo>

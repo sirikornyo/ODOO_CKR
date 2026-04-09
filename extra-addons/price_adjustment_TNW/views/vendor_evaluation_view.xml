@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+        <record id="view_vendor_evaluation_form" model="ir.ui.view">
+            <field name="name">raw.material.vendor.evaluation.form</field>
+            <field name="model">raw.material.vendor.evaluation</field>
+            <field name="arch" type="xml">
+                <form string="Vendor Evaluation">
+                    <header>
+                    </header>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group string="ข้อมูลพื้นฐาน">
+                                <field name="vendor_id"/>
+                                <field name="evaluation_date"/>
+                            </group>
+                            <group string="สรุปผลการประเมิน">
+                                <field name="evaluator_id"/>
+                                <field name="grade" widget="badge" decoration-success="grade in ('A+', 'A-')" decoration-info="grade in ('B+', 'B-')" decoration-warning="grade in ('C+', 'C-')" decoration-danger="grade in ('D+', 'D-', 'F', 'D')"/>
+                            </group>
+                        </group>
+                        <group string="ข้อมูลดิบและเป้าหมาย (Raw Metrics &amp; Targets)">
+                            <group>
+                                <label for="actual_quantity" string="ปริมาณ (ตัน)"/>
+                                <div class="o_row">
+                                    <field name="actual_quantity"/>
+ /                                    <field name="target_quantity" class="text-muted"/>
+                                </div>
+                                <label for="actual_starch_percent" string="แป้ง (%)"/>
+                                <div class="o_row">
+                                    <field name="actual_starch_percent"/>
+ /                                    <field name="target_starch_percent" class="text-muted"/>
+                                </div>
+                            </group>
+                            <group>
+                                <field name="impurity_weight"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="คะแนนการประเมิน (Scoring)" name="scoring">
+                                <field name="line_ids" readonly="1">
+                                    <list editable="bottom" create="0" delete="0">
+                                        <field name="criteria_id" options="{'no_create_edit': True}"/>
+                                        <field name="max_score" string="คะแนนเต็ม"/>
+                                        <field name="score" string="คะแนนที่ได้" decoration-bf="1"/>
+                                        <field name="weighted_score" string="คะแนนถ่วงน้ำหนัก" sum="Total"/>
+                                    </list>
+                                </field>
+                                <group class="oe_subtotal_footer oe_right">
+                                    <field name="total_score" class="oe_subtotal_footer_separator" style="font-size: 1.5em;"/>
+                                    <field name="total_max_score" string="คะแนนเต็มรวมทั้งหมด" class="text-muted"/>
+                                </group>
+                                <div class="clearfix"/>
+                                <group string="ความเห็นเพิ่มเติม">
+                                    <field name="remark" nolabel="1" placeholder="ระบุเหตุผลหรือข้อเสนอแนะ..."/>
+                                </group>
+                            </page>
+                        </notebook>
+                    </sheet>
+                    <chatter/>
+                </form>
+            </field>
+        </record>
+
+        <!-- Criteria View -->
+        <record id="raw_material_vendor_evaluation_criteria_view_tree" model="ir.ui.view">
+            <field name="name">raw.material.vendor.evaluation.criteria.tree</field>
+            <field name="model">raw.material.vendor.evaluation.criteria</field>
+            <field name="arch" type="xml">
+                <list editable="bottom">
+                    <field name="sequence" widget="handle"/>
+                    <field name="name"/>
+                    <field name="calculation_method"/>
+                    <field name="max_score"/>
+                    <field name="weight"/>
+                    <field name="active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_vendor_evaluation_criteria" model="ir.actions.act_window">
+            <field name="name">ตั้งค่าหัวข้อการประเมิน</field>
+            <field name="res_model">raw.material.vendor.evaluation.criteria</field>
+            <field name="view_mode">list,form</field>
+        </record>
+
+        <!-- Menus -->
+        <menuitem id="menu_vendor_evaluation_criteria" name="หัวข้อการประเมิน" parent="menu_vendor_config_root" action="action_vendor_evaluation_criteria" sequence="30"/>
+
+        <record id="raw_material_vendor_evaluation_view_pivot" model="ir.ui.view">
+            <field name="name">raw.material.vendor.evaluation.pivot</field>
+            <field name="model">raw.material.vendor.evaluation</field>
+            <field name="arch" type="xml">
+                <pivot string="Vendor Evaluation Analysis">
+                    <field name="vendor_id" type="row"/>
+                    <field name="evaluation_date" interval="month" type="col"/>
+                    <field name="total_score" type="measure"/>
+                </pivot>
+            </field>
+        </record>
+
+        <record id="raw_material_vendor_evaluation_view_search" model="ir.ui.view">
+            <field name="name">raw.material.vendor.evaluation.search</field>
+            <field name="model">raw.material.vendor.evaluation</field>
+            <field name="arch" type="xml">
+                <search>
+                    <field name="vendor_id"/>
+                    <field name="evaluator_id"/>
+                    <filter string="เกรด A" name="grade_a" domain="[('grade', 'in', ('A+', 'A-'))]"/>
+                    <filter string="เกรด B" name="grade_b" domain="[('grade', 'in', ('B+', 'B-'))]"/>
+                    <filter string="เกรด C" name="grade_c" domain="[('grade', 'in', ('C+', 'C-'))]"/>
+                    <filter string="เกรด D/F" name="grade_df" domain="[('grade', 'in', ('D+', 'D-', 'F'))]"/>
+                    <group expand="0" string="Group By">
+                        <filter string="Vendor" name="group_vendor" context="{'group_by': 'vendor_id'}"/>
+                        <filter string="Month" name="group_month" context="{'group_by': 'evaluation_date:month'}"/>
+                        <filter string="Grade" name="group_grade" context="{'group_by': 'grade'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="view_vendor_evaluation_tree" model="ir.ui.view">
+            <field name="name">raw.material.vendor.evaluation.tree</field>
+            <field name="model">raw.material.vendor.evaluation</field>
+            <field name="arch" type="xml">
+                <list string="Vendor Evaluations">
+                    <field name="name"/>
+                    <field name="vendor_id"/>
+                    <field name="evaluation_date"/>
+                    <field name="actual_quantity" sum="Total Quantity"/>
+                    <field name="total_score" avg="Average Score"/>
+                    <field name="grade" widget="badge" decoration-success="grade in ('A+', 'A-')" decoration-info="grade in ('B+', 'B-')" decoration-warning="grade in ('C+', 'C-')" decoration-danger="grade in ('D+', 'D-', 'F', 'D')"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_vendor_evaluation" model="ir.actions.act_window">
+            <field name="name">ประเมินคะแนน Vendor</field>
+            <field name="res_model">raw.material.vendor.evaluation</field>
+            <field name="view_mode">list,pivot,form</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                สร้างการประเมินใหม่
+                </p>
+            </field>
+        </record>
+
+</odoo>

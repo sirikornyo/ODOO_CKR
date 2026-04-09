@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_it_asset_qr" model="ir.actions.report">
+        <field name="name">Asset QR Labels</field>
+        <field name="model">it.asset</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">itsm_core.report_it_asset_qr_template</field>
+        <field name="report_file">itsm_core.report_it_asset_qr_template</field>
+        <field name="print_report_name">'Asset_QR_%s' % (object.asset_code or object.name)</field>
+        <field name="binding_model_id" ref="model_it_asset"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_it_asset_qr_template">
+        <t t-call="web.html_container">
+            <t t-call="web.basic_layout">
+                <style>
+                    body, .page {
+                        font-family: 'Noto Sans Thai', 'Garuda', 'Inter', sans-serif !important;
+                        line-height: normal;
+                        margin: 0;
+                        padding: 0;
+                        background-color: white;
+                    }
+                    .label-wrapper {
+                        width: 100%;
+                        display: block;
+                        padding: 10px;
+                    }
+                    .asset-card {
+                        width: 48%;
+                        float: left;
+                        margin: 1%;
+                        height: 180px; /* ลดความสูงลงเล็กน้อยให้พอดีแถว */
+                        border: 1px solid #e0e0e0;
+                        border-radius: 8px;
+                        overflow: hidden;
+                        box-sizing: border-box;
+                        background: #fff;
+                        position: relative;
+                        page-break-inside: avoid;
+                    }
+                    .card-header {
+                        background-color: #1a237e;
+                        color: white !important;
+                        padding: 8px 12px;
+                        font-weight: bold;
+                        font-size: 14px;
+                        white-space: nowrap;
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        border-bottom: 2px solid #ffca28; /* เส้นตัดขอบทองเพื่อให้ดูพรีเมียม */
+                    }
+                    .card-body {
+                        padding: 10px;
+                        display: block;
+                    }
+                    .info-section {
+                        width: 65%;
+                        float: left;
+                    }
+                    .qr-section {
+                        width: 35%;
+                        float: right;
+                        text-align: center;
+                        padding-top: 5px;
+                    }
+                    .field-label {
+                        font-size: 10px;
+                        color: #757575;
+                        margin-bottom: 0px;
+                        display: block;
+                    }
+                    .field-value {
+                        font-size: 11px;
+                        color: #212121;
+                        font-weight: bold;
+                        margin-bottom: 5px;
+                        display: block;
+                    }
+                    .qr-image {
+                        width: 85px;
+                        height: 85px;
+                        border: 1px solid #f5f5f5;
+                        padding: 2px;
+                        background: white;
+                    }
+                    .card-footer {
+                        position: absolute;
+                        bottom: 0px;
+                        left: 0;
+                        width: 100%;
+                        background: #fafafa;
+                        border-top: 1px solid #eeeeee;
+                        padding: 4px 10px;
+                        font-size: 8px;
+                        color: #9e9e9e;
+                    }
+                    .status-tag {
+                        display: inline-block;
+                        padding: 2px 6px;
+                        background: #e8f5e9;
+                        color: #2e7d32;
+                        border-radius: 4px;
+                        font-size: 9px;
+                        margin-top: 5px;
+                    }
+                </style>
+                <div class="page">
+                    <div class="label-wrapper">
+                        <t t-foreach="docs" t-as="o">
+                            <div class="asset-card shadow-sm">
+                                <!-- ส่วนหัวป้าย -->
+                                <div class="card-header">
+                                    <t t-esc="o.name"/>
+                                </div>
+                                
+                                <div class="card-body">
+                                    <!-- ส่วนข้อมูลด้านซ้าย -->
+                                    <div class="info-section">
+                                        <div style="margin-bottom: 8px;">
+                                            <span class="field-label">รหัสสินทรัพย์ / ASSET ID</span>
+                                            <span class="field-value"><t t-esc="o.asset_code or '-'"/></span>
+                                        </div>
+                                        <div style="margin-bottom: 8px;">
+                                            <span class="field-label">หมวดหมู่ / CATEGORY</span>
+                                            <span class="field-value"><t t-esc="o.category_id.name or '-'"/></span>
+                                        </div>
+                                        <div>
+                                            <span t-if="o.status == 'in_use'" class="status-tag">ACTIVE / ใช้งาน</span>
+                                            <span t-if="o.status == 'spare'" class="status-tag" style="background:#fff3e0; color:#ef6c00;">SPARE / สำรอง</span>
+                                        </div>
+                                    </div>
+
+                                    <!-- ส่วน QR Code ด้านขวา -->
+                                    <div class="qr-section">
+                                        <img t-if="o.qr_code_image" t-att-src="image_data_uri(o.qr_code_image)" class="qr-image"/>
+                                        <div style="font-size: 7px; color:#bdbdbd; margin-top:2px;">SCAN TO REPORT</div>
+                                    </div>
+                                </div>
+
+                                <!-- ส่วนท้ายป้าย -->
+                                <div class="card-footer">
+                                    <div style="float: left;">ITSM SUPPORT SYSTEM</div>
+                                    <div style="float: right;">PROPERTY OF COMPANY</div>
+                                    <div style="clear: both;"></div>
+                                </div>
+                            </div>
+                            <!-- Clearfix every 2 labels -->
+                            <t t-if="o_index % 2 == 1">
+                                <div style="clear: both; height: 1px;"/>
+                            </t>
+                        </t>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>

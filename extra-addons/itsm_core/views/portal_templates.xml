@@ -1,0 +1,2913 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- แก้ไข syntax {{ }} เป็น #{ } สำหรับ Odoo 18 โดย Antigravity -->
+    <template id="portal_itsm_styles" inherit_id="portal.frontend_layout" name="ITSM Portal Styles">
+        <xpath expr="//header" position="before">
+            <style>
+                /* === Purple Dashboard Theme Override === */
+                :root {
+                    --itsm-primary: #1E1B4B;
+                    --itsm-accent: #6C3CE1;
+                    --itsm-accent-light: #8B5CF6;
+                    --itsm-accent-pink: #F26B8A;
+                    --itsm-success: #10b981;
+                    --itsm-warning: #f59e0b;
+                    --itsm-danger: #ef4444;
+                    --itsm-glass: rgba(255, 255, 255, 0.85);
+                    --itsm-bg: #EEF0F8;
+                }
+                body {
+                    background-color: var(--itsm-bg) !important;
+                    color: #1E1B4B;
+                    font-family: 'Inter', 'Noto Sans Thai', sans-serif !important;
+                }
+                .card {
+                    border: none;
+                    border-radius: 1rem;
+                    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                    overflow: hidden;
+                    transition: transform 0.2s, box-shadow 0.2s;
+                }
+                .card-header {
+                    background: white;
+                    border-bottom: 1px solid #f1f5f9;
+                    font-weight: 700;
+                    padding: 1.25rem;
+                }
+                .itsm-dashboard-card {
+                    background: white;
+                    padding: 1.5rem;
+                    border-radius: 1rem;
+                    border-left: 4px solid var(--itsm-accent);
+                }
+                .transition-hover:hover {
+                    transform: translateY(-5px);
+                    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important;
+                    transition: all 0.3s ease;
+                }
+                .transition-hover {
+                    transition: all 0.3s ease;
+                }
+                .bg-warning-light { background-color: #fffbeb; color: #f59e0b; }
+                .badge {
+                    padding: 0.5em 0.75em;
+                    border-radius: 9999px;
+                    font-weight: 600;
+                }
+                .btn-primary {
+                    background-color: var(--itsm-accent);
+                    border-color: var(--itsm-accent);
+                    border-radius: 0.5rem;
+                    padding: 0.6rem 1.2rem;
+                    font-weight: 600;
+                }
+                .btn-warning {
+                    background-color: var(--itsm-warning);
+                    border-color: var(--itsm-warning);
+                    color: white;
+                    border-radius: 0.5rem;
+                }
+                .table thead th {
+                    background: #f1f5f9;
+                    text-transform: uppercase;
+                    font-size: 0.75rem;
+                    letter-spacing: 0.05em;
+                    border: none;
+                }
+                .table td {
+                    vertical-align: middle;
+                    padding: 1rem 0.75rem;
+                }
+                .glass-effect {
+                    background: var(--itsm-glass);
+                    backdrop-filter: blur(10px);
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                }
+                .breadcrumb {
+                    background: transparent;
+                    padding: 0;
+                }
+                .badge-cost {
+                    background-color: #dcfce7;
+                    color: #166534;
+                }
+                /* ปรับปรุงระดับความสำคัญให้สีชัดเจนขึ้นด้วย !important ตามคำขอแก้ไขที่ "สีไม่ขึ้น" */
+                .priority-low { background-color: #dcfce7 !important; color: #166534 !important; border: 1px solid #b7eb8f !important; }
+                .priority-medium { background-color: #fef9c3 !important; color: #854d0e !important; border: 1px solid #ffe58f !important; }
+                .priority-high { background-color: #fee2e2 !important; color: #991b1b !important; border: 1px solid #ffa39e !important; }
+                .priority-critical { background-color: #7f1d1d !important; color: white !important; animation: pulse 2s infinite; border: 1px solid #ff4d4f !important; box-shadow: 0 0 10px rgba(127, 29, 29, 0.4); }
+                
+                @keyframes pulse {
+                    0% { opacity: 1; }
+                    50% { opacity: 0.7; }
+                    100% { opacity: 1; }
+                }
+
+                /* Mobile Optimization for Dashboard Actions */
+                @media (max-width: 767.98px) {
+                    .itsm_dashboard .btn {
+                        padding: 0.75rem 1rem !important;
+                        font-size: 0.85rem !important;
+                    }
+                    .itsm_dashboard .d-flex.flex-wrap {
+                        justify-content: center !important;
+                    }
+                    .itsm_dashboard h2 {
+                        font-size: 1.4rem !important;
+                    }
+                }
+
+                /* Hide standard Odoo portal sidebar (including contact info and edit link) */
+                #o_portal_sidebar_content,
+                #sidebar_content,
+                .o_portal_sidebar_content,
+                .o_portal_sidebar,
+                aside.o_portal_sidebar,
+                #o_portal_sidebar,
+                .o_portal_my_details {
+                    display: none !important;
+                    visibility: hidden !important;
+                    width: 0 !important;
+                    height: 0 !important;
+                    overflow: hidden !important;
+                    position: absolute !important;
+                }
+                /* Redirect focus and space to the main content area */
+                #o_portal_sidebar_content + main,
+                #sidebar_content + main,
+                .o_portal_sidebar_content + main {
+                    flex-basis: 100% !important;
+                    max-width: 100% !important;
+                    width: 100% !important;
+                    padding-right: 0 !important;
+                }
+                /* Force main container across all portal views to expand fully */
+                .o_portal_my_home > .row > .col-lg-9, 
+                .o_portal_my_home > .row > .col-xl-10,
+                .o_portal_content, .o_portal_my_home_content {
+                    width: 100% !important;
+                    flex: 0 0 100% !important;
+                    max-width: 100% !important;
+                }
+                /* Ensure dashboard row can be side-by-side */
+                .itsm_dashboard .row {
+                    display: flex !important;
+                    flex-wrap: wrap !important;
+                }
+
+                /* Expand the outer container of the dashboard if needed */
+                .o_portal_my_home .container, .o_portal_my_home .container-fluid {
+                    max-width: 100% !important;
+                    width: 100% !important;
+                }
+
+                /* ปรับปรุงดีไซน์ปุ่ม Dashboard ให้ดูสวยงามทันสมัย (Modern Glass Buttons) */
+                .feature-card {
+                    background: rgba(255, 255, 255, 0.7);
+                    backdrop-filter: blur(20px);
+                    -webkit-backdrop-filter: blur(20px);
+                    border: 1px solid rgba(255, 255, 255, 0.3) !important;
+                    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                    position: relative;
+                    overflow: hidden;
+                    border-radius: 24px !important;
+                    z-index: 1;
+                }
+                .feature-card::before {
+                    content: '';
+                    position: absolute;
+                    top: -50%;
+                    left: -50%;
+                    width: 200%;
+                    height: 200%;
+                    background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+                    opacity: 0;
+                    transition: opacity 0.4s ease;
+                    z-index: -1;
+                }
+                .feature-card:hover {
+                    transform: translateY(-12px) scale(1.02);
+                    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15) !important;
+                    background: rgba(255, 255, 255, 0.9);
+                }
+                .feature-card:hover::before {
+                    opacity: 1;
+                }
+                .feature-card:hover .stat-icon {
+                    transform: scale(1.1) rotate(5deg);
+                    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+                }
+                .feature-card .stat-icon {
+                    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+                }
+                .feature-card h4 {
+                    letter-spacing: -0.01em;
+                    transition: color 0.3s ease;
+                }
+                .feature-card:hover h4 {
+                    color: var(--itsm-accent) !important;
+                }
+                .go-icon {
+                    position: absolute;
+                    bottom: 20px;
+                    right: 20px;
+                    opacity: 0;
+                    transform: translateX(-10px);
+                    transition: all 0.3s ease;
+                    color: var(--itsm-accent);
+                }
+                .feature-card:hover .go-icon {
+                    opacity: 1;
+                    transform: translateX(0);
+                }
+                
+                /* ปรับแต่งไอคอนให้มี Gradient */
+                .icon-teal { background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%) !important; }
+                .icon-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important; }
+                .icon-amber { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; }
+                .icon-violet { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%) !important; }
+
+                /* Logo Fix */
+                .navbar-brand img {
+                    max-height: 50px !important;
+                    width: auto !important;
+                }
+            </style>
+        </xpath>
+    </template>
+
+
+    <!-- Dynamic Company Logo (Temporarily Commented Out)
+    <template id="dynamic_company_logo" inherit_id="portal.frontend_layout" name="Dynamic Company Logo" priority="99">
+        <xpath expr="//header//a[hasclass('navbar-brand')]" position="replace">
+            <a href="/" class="navbar-brand logo">
+                <t t-if="request.env.user.company_id.logo">
+                    <img t-attf-src="/web/image/res.company/#{request.env.user.company_id.id}/logo" 
+                         t-att-alt="request.env.user.company_id.name"
+                         class="img-fluid" style="max-height: 60px;"/>
+                </t>
+                <t t-else="">
+                    <span class="font-weight-bold text-primary" t-esc="request.env.user.company_id.name"/>
+                </t>
+            </a>
+        </xpath>
+    </template>
+    -->
+
+    <!-- Logout and Header Fix -->
+    <template id="portal_itsm_breadcrumbs_root" inherit_id="portal.portal_breadcrumbs" priority="1">
+        <xpath expr="//li[hasclass('breadcrumb-item')]/a[@href='/my/home']" position="attributes">
+            <attribute name="href">/Home</attribute>
+        </xpath>
+    </template>
+
+    <!-- สร้างเมนู "โปรแกรมแจ้งซ่อม" ในระดับฐานข้อมูล (Website Menu) -->
+    <record id="menu_it_repair_program" model="website.menu">
+        <field name="name">โปรแกรม แจ้งซ่อม</field>
+        <field name="url">/It</field>
+        <field name="parent_id" ref="website.main_menu"/>
+        <field name="sequence" type="int">60</field>
+    </record>
+
+    <!-- Logout and Header Fix (Keep as is) -->
+    <template id="portal_itsm_header" inherit_id="portal.frontend_layout" name="ITSM Header" priority="99">
+        <xpath expr="//header" position="inside">
+            <div t-if="request.session.uid" class="container-fluid d-flex justify-content-end p-2 bg-white border-bottom d-md-none">
+                <a href="/web/session/logout?redirect=/" class="btn btn-sm btn-outline-danger">
+                    <i class="fa fa-sign-out me-1"></i> ออกจากระบบ
+                </a>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Menu Entry in My Account -->
+    <template id="portal_my_home_menu_asset" name="Portal layout : asset menu entries" inherit_id="portal.portal_breadcrumbs" priority="20">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <!-- แถบ Breadcrumbs สำหรับหนทรัพย์สิน: แสดงเฉพาะเมื่ออยู่ในหน้าทรัพย์สิน (List, Detail หรือ Report) และต้องไม่ซ้อนทับกับหน้าสร้างใบแจ้งซ่อม -->
+            <li t-if="page_name in ['asset', 'asset_report'] and page_name != 'new_ticket'" t-attf-class="breadcrumb-item #{'active ' if not asset else ''}">
+                <a t-if="asset" t-attf-href="/it/assets?#{keep_query()}">ทรัพย์สินของฉัน</a>
+                <t t-else="">ทรัพย์สินของฉัน</t>
+            </li>
+            <li t-if="page_name == 'asset' and asset and page_name != 'new_ticket'" class="breadcrumb-item active">
+                <t t-esc="asset.name"/>
+            </li>
+            <li t-if="page_name == 'asset_report'" class="breadcrumb-item active">
+                แจ้งปัญหา
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_home_menu_expense" name="Portal layout : expense menu entries" inherit_id="portal.portal_breadcrumbs" priority="30">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'expense'" class="breadcrumb-item active">
+                สรุปค่าใช้จ่ายการซ่อมบำรุง
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_home_asset" name="Show IT Assets" inherit_id="portal.portal_my_home" customize_show="True" priority="20">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">ทรัพย์สินไอทีของฉัน</t>
+                <t t-set="url" t-value="'/it/assets'"/>
+                <t t-set="placeholder_count" t-value="'asset_count'"/>
+                <t t-set="show_count" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- ====================================================================
+         หน้าแรก Landing Page (Modern Tech Style) - สำหรับผู้เข้าถึงผ่าน / หรือ /home
+         ==================================================================== -->
+    <template id="it_homepage" name="ITSM Modern Homepage">
+        <t t-call="website.layout">
+            <t t-set="head">
+                <style>
+                    /* Animation Styles - เพิ่มลูกเล่นภาพดุกดิก (Floating) */
+                    @keyframes float {
+                        0% { transform: translateY(0px) rotate(0deg); }
+                        50% { transform: translateY(-30px) rotate(2deg); }
+                        100% { transform: translateY(0px) rotate(0deg); }
+                    }
+                    @keyframes pulse-glow {
+                        0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4); }
+                        70% { box-shadow: 0 0 0 25px rgba(14, 165, 233, 0); }
+                        100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+                    }
+                    @keyframes blob {
+                        0% { transform: translate(0, 0) scale(1); }
+                        33% { transform: translate(30px, -50px) scale(1.1); }
+                        66% { transform: translate(-20px, 20px) scale(0.9); }
+                        100% { transform: translate(0, 0) scale(1); }
+                    }
+                    
+                    .floating-element {
+                        animation: float 5s ease-in-out infinite;
+                    }
+                    .btn-glow {
+                        animation: pulse-glow 2s infinite;
+                        border: none !important;
+                        background: linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%) !important;
+                        color: white !important;
+                        transition: all 0.3s ease;
+                    }
+                    .btn-glow:hover {
+                        transform: scale(1.05);
+                        filter: brightness(1.1);
+                    }
+
+                    /* Background Decor */
+                    .hero-wrapper {
+                        background-color: #ffffff;
+                        background-image: radial-gradient(at 0% 0%, rgba(14, 165, 233, 0.05) 0px, transparent 50%),
+                                          radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.05) 0px, transparent 50%);
+                        min-height: 85vh;
+                        display: flex;
+                        align-items: center;
+                        position: relative;
+                        overflow: hidden;
+                    }
+                    .blob {
+                        position: absolute;
+                        width: 400px;
+                        height: 400px;
+                        background: linear-gradient(135deg, rgba(14, 165, 233, 0.08) 0%, rgba(37, 99, 235, 0.08) 100%);
+                        filter: blur(80px);
+                        border-radius: 50%;
+                        z-index: 0;
+                        animation: blob 7s infinite alternate;
+                    }
+                    .blob-1 { top: -100px; right: -50px; }
+                    .blob-2 { bottom: -100px; left: -50px; }
+
+                    /* Glass Cards */
+                    .glass-panel {
+                        background: rgba(255, 255, 255, 0.6);
+                        backdrop-filter: blur(20px);
+                        -webkit-backdrop-filter: blur(20px);
+                        border: 1px solid rgba(255, 255, 255, 0.2);
+                        border-radius: 2.5rem;
+                        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.05);
+                    }
+                    .feature-pill {
+                        background: #f0f9ff;
+                        color: #0369a1;
+                        padding: 0.5rem 1.25rem;
+                        border-radius: 9999px;
+                        font-weight: 700;
+                        font-size: 0.85rem;
+                        display: inline-flex;
+                        align-items: center;
+                        margin-bottom: 1.5rem;
+                    }
+                    
+                    /* Typography */
+                    .hero-title {
+                        font-size: clamp(2.5rem, 5vw, 4.5rem);
+                        font-weight: 800;
+                        line-height: 1.1;
+                        color: #0f172a;
+                        letter-spacing: -0.02em;
+                    }
+                    .text-gradient {
+                        background: linear-gradient(to right, #0ea5e9, #2563eb);
+                        -webkit-background-clip: text;
+                        -webkit-text-fill-color: transparent;
+                    }
+                </style>
+            </t>
+            
+            <div id="wrap" class="oe_structure oe_empty">
+                <div class="hero-wrapper">
+                    <div class="blob blob-1"></div>
+                    <div class="blob blob-2"></div>
+                    
+                    <div class="container position-relative" style="z-index: 1;">
+                        <div class="row align-items-center g-5">
+                            <div class="col-lg-7 text-center text-lg-start">
+                                <div class="feature-pill transition-hover">
+                                    <span class="me-2">🚀</span> ใหม่! ระบบบริการไอทีครบวงจร
+                                </div>
+                                <h1 class="hero-title mb-4">
+                                    ยกระดับ <span class="text-gradient">ความช่วยเหลือ</span><br/>
+                                    ให้รวดเร็วกว่าเดิม
+                                </h1>
+                                <p class="lead text-secondary mb-5 h5 lh-lg" style="max-width: 600px;">
+                                    ยินดีต้อนรับสู่ IT Portal ศูนย์กลางการแจ้งซ่อมและจัดการทรัพย์สินไอที
+                                    พร้อมดูแลคุณให้ทำงานได้อย่างลื่นไหล ไม่สะดุด
+                                </p>
+                                
+                                <div class="d-flex flex-wrap gap-3 justify-content-center justify-content-lg-start">
+                                    <a href="/It" class="btn btn-glow px-5 py-3 rounded-pill h5 mb-0 shadow-lg">
+                                        <i class="fa fa-dashboard me-2"></i> เข้าสู่หน้า Portal
+                                    </a>
+                                    <a href="/it/knowledge" class="btn btn-outline-dark px-5 py-3 rounded-pill h5 mb-0" style="border-width: 2px;">
+                                        <i class="fa fa-book me-2"></i> ศูนย์ความรู้
+                                    </a>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-5 position-relative d-none d-lg-block">
+                                <!-- ภาพดุกดิก - โลโก้บริษัทที่มีเงาลอย -->
+                                <div class="floating-element text-center">
+                                    <img t-attf-src="/web/image/res.company/#{request.env.company.id}/logo" 
+                                         class="img-fluid" style="max-height: 250px; filter: drop-shadow(0 20px 30px rgba(0,0,0,0.1));" 
+                                         alt="Company Logo"/>
+                                </div>
+                                
+                                <!-- แผ่นข้อมูลลอย (Floating Glass Cards) -->
+                                <div class="glass-panel p-4 position-absolute shadow-lg" style="top: -20px; right: -20px; width: 220px; animation: float 6s ease-in-out infinite alternate;">
+                                    <div class="stat-icon bg-accent-light mb-2"><i class="fa fa-clock-o"></i></div>
+                                    <div class="fw-bold">Fast Support</div>
+                                    <div class="small text-muted">ทีมเทคนิคพร้อมดูแลทันที</div>
+                                </div>
+                                
+                                <div class="glass-panel p-4 position-absolute shadow-lg" style="bottom: -20px; left: -40px; width: 220px; animation: float 4s ease-in-out infinite reverse;">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded-circle bg-success shadow-sm" style="width: 12px; height: 12px; animation: pulse 2s infinite;"></div>
+                                        <div>
+                                            <div class="fw-bold text-dark">System Status</div>
+                                            <div class="small text-success fw-bold">Ready to help</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Features Section -->
+                <section class="py-5" style="background: #ffffff;">
+                    <div class="container py-5">
+                        <div class="text-center mb-5 mt-2">
+                            <h2 class="fw-bold display-5">บริการของเรา</h2>
+                            <span class="text-muted">ครบ ครบ ง่าย จบในที่เดียว</span>
+                        </div>
+                        <div class="row g-4 justify-content-center mt-2">
+                            <!-- ปุ่มที่ 1: แจ้งปัญหาไอที -->
+                            <div class="col-md-6 col-lg-3">
+                                <a href="/it/tickets" class="text-decoration-none">
+                                    <div class="card h-100 feature-card p-4 p-md-5 text-center shadow-sm">
+                                        <div class="stat-icon icon-teal text-white mx-auto mb-4 shadow-sm" style="width: 80px; height: 80px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                                            <i class="fa fa-wrench"></i>
+                                        </div>
+                                        <h4 class="fw-bold mb-3 text-dark">แจ้งปัญหาไอที</h4>
+                                        <p class="text-muted small mb-0 lh-lg">แจ้งซ่อม ติดตั้งโปรแกรม หรือแก้ปัญหาเน็ตเวิร์ก ติดตามสถานะได้แบบเรียลไทม์</p>
+                                        <div class="go-icon"><i class="fa fa-arrow-right"></i></div>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <!-- ปุ่มที่ 2: รายการทรัพย์สิน -->
+                            <div class="col-md-6 col-lg-3">
+                                <a href="/it/assets" class="text-decoration-none">
+                                    <div class="card h-100 feature-card p-4 p-md-5 text-center shadow-sm">
+                                        <div class="stat-icon icon-rose text-white mx-auto mb-4 shadow-sm" style="width: 80px; height: 80px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                                            <i class="fa fa-laptop"></i>
+                                        </div>
+                                        <h4 class="fw-bold mb-3 text-dark">รายการทรัพย์สิน</h4>
+                                        <p class="text-muted small mb-0 lh-lg">ตรวจสอบข้อมูลคอมพิวเตอร์ที่ใช้งาน ประวัติการซ่อม และรายละเอียดเชิงลึก</p>
+                                        <div class="go-icon"><i class="fa fa-arrow-right"></i></div>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <!-- ปุ่มที่ 3: ศูนย์ความรู้ (KB) -->
+                            <div class="col-md-6 col-lg-3">
+                                <a href="/it/knowledge" class="text-decoration-none">
+                                    <div class="card h-100 feature-card p-4 p-md-5 text-center shadow-sm">
+                                        <div class="stat-icon icon-amber text-white mx-auto mb-4 shadow-sm" style="width: 80px; height: 80px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                                            <i class="fa fa-lightbulb-o"></i>
+                                        </div>
+                                        <h4 class="fw-bold mb-3 text-dark">KB ศูนย์ความรู้</h4>
+                                        <p class="text-muted small mb-0 lh-lg">คู่มือการใช้งาน และวิธีแก้ปัญหาเบื้องต้นด้วยตนเอง สะดวกและรวดเร็ว</p>
+                                        <div class="go-icon"><i class="fa fa-arrow-right"></i></div>
+                                    </div>
+                                </a>
+                            </div>
+
+                            <!-- ปุ่มที่ 4: คลังอะไหล่ (สำหรับ Admin) -->
+                            <div class="col-md-6 col-lg-3" t-if="request.env.user.has_group('itsm_core.group_itsm_manager')">
+                                <a href="/it/stock" class="text-decoration-none">
+                                    <div class="card h-100 feature-card p-4 p-md-5 text-center shadow-sm">
+                                        <div class="stat-icon icon-violet text-white mx-auto mb-4 shadow-sm" style="width: 80px; height: 80px; border-radius: 22px; display: flex; align-items: center; justify-content: center; font-size: 2rem;">
+                                            <i class="fa fa-cubes"></i>
+                                        </div>
+                                        <h4 class="fw-bold mb-3 text-dark">ระบบคลังอะไหล่</h4>
+                                        <p class="text-muted small mb-0 lh-lg">จัดการสต็อก รับเข้า-จ่ายออก และตรวจสอบประวัติการใช้งาน (เฉพาะ Admin)</p>
+                                        <div class="go-icon"><i class="fa fa-arrow-right"></i></div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Extra Content Dropzone -->
+                <div class="oe_structure"></div>
+            </div>
+        </t>
+    </template>
+
+    <!-- ====================================================================
+         IT Portal Home - Standalone Template (ไม่ขึ้นกับ Odoo Portal มาตรฐาน)
+         Render โดยตรงผ่าน portal.frontend_layout เพื่อแยก /it ออกจาก /my
+         ==================================================================== -->
+    <template id="it_portal_home" name="IT Portal Home">
+        <t t-call="portal.frontend_layout">
+            <t t-set="head">
+                <title>IT Service Management Portal</title>
+            </t>
+            <div class="container py-4">
+                <div class="itsm_dashboard mt-2 mb-5">
+                    <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mb-4 mt-2 gap-3">
+                        <div class="user-profile-header d-flex align-items-center gap-3">
+                            <div class="company-logo d-none d-md-block me-2 border-end pe-3">
+                                <img t-attf-src="/web/image/res.company/#{request.env.user.company_id.id}/logo"
+                                     style="max-height: 60px; width: auto;"
+                                     t-att-alt="request.env.user.company_id.name"/>
+                            </div>
+                            <!-- User Avatar -->
+                            <div class="user-avatar">
+                                <img t-attf-src="/web/image/res.partner/#{request.env.user.partner_id.id}/image_128"
+                                     class="rounded-circle shadow-sm border"
+                                     style="width: 70px; height: 70px; object-fit: cover;"
+                                     alt="User Avatar"/>
+                            </div>
+
+                            <!-- User Basic Details -->
+                            <div class="user-info">
+                                <h3 class="font-weight-bold mb-0" style="color: var(--itsm-primary);">
+                                    <t t-esc="request.env.user.name"/>
+                                </h3>
+                                <div class="small fw-bold" style="color: #b8860b;">
+                                    <t t-if="is_all_branches"><i class="fa fa-globe me-1"></i> ทุกสาขา (Central Overview)</t>
+                                    <t t-else="">
+                                        <t t-set="comp_obj" t-value="request.env['res.company'].sudo().with_context(lang='en_US').browse(current_branch_id)"/>
+                                        <i class="fa fa-map-marker me-1"></i> <t t-esc="comp_obj.name"/>
+                                    </t>
+                                </div>
+                                <div class="mt-2 d-flex gap-2">
+                                    <span t-if="is_manager" class="badge bg-success shadow-sm" style="font-size: 0.7rem;">
+                                        <i class="fa fa-shield me-1"></i> ITSM MANAGER
+                                    </span>
+                                    <!-- Branch Switcher Dropdown -->
+                                    <div t-if="is_manager and len(available_branches) > 1" class="dropdown d-inline-block">
+                                        <button class="btn btn-sm btn-white border dropdown-toggle shadow-sm py-0 px-2" type="button" id="branchSelector" data-bs-toggle="dropdown" aria-expanded="false" style="font-size: 0.7rem;">
+                                            <i class="fa fa-map-marker me-1"></i> สลับสาขา
+                                        </button>
+                                        <ul class="dropdown-menu shadow border-0" aria-labelledby="branchSelector">
+                                            <li>
+                                                <a class="dropdown-item small" href="/It?branch_id=all">
+                                                    <i t-attf-class="fa fa-globe me-2 #{'text-primary' if current_branch_id == 'all' else 'text-muted'}"></i> 
+                                                    <strong>ทุกสาขา (Central)</strong>
+                                                </a>
+                                            </li>
+                                            <div class="dropdown-divider"></div>
+                                            <t t-foreach="available_branches" t-as="comp">
+                                                <li>
+                                                    <a class="dropdown-item small" t-attf-href="/It?branch_id=#{comp.id}">
+                                                        <i t-attf-class="fa fa-circle me-2 #{'text-success' if current_branch_id == comp.id else 'text-muted'}"></i>
+                                                        <t t-esc="comp.name"/>
+                                                    </a>
+                                                </li>
+                                            </t>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-3 align-items-center mt-3 mt-md-0">
+                            <!-- Excel &amp; PDF Buttons -->
+                            <div class="d-flex gap-2">
+                                <a href="/it/tickets/export/excel" class="btn btn-success shadow-sm px-3 py-2 d-flex align-items-center justify-content-center" style="min-width: 120px;">
+                                    <i class="fa fa-file-excel-o me-2"></i> สรุป Excel
+                                </a>
+                                <a href="/it/tickets/print/pdf" target="_blank" class="btn btn-danger shadow-sm px-3 py-2 d-flex align-items-center justify-content-center" style="min-width: 120px;">
+                                    <i class="fa fa-file-pdf-o me-2"></i> รายงาน PDF
+                                </a>
+                            </div>
+
+                            <!-- Main Action Buttons -->
+                            <div class="d-flex flex-wrap gap-2">
+                                <a href="/it/statistics" class="btn btn-lg btn-outline-primary shadow-sm px-4 py-2 d-flex align-items-center">
+                                    <i class="fa fa-bar-chart me-2"></i> สถิติการซ่อม
+                                </a>
+                                <a t-if="is_manager" href="/it/user-access" class="btn btn-lg btn-outline-info shadow-sm px-4 py-2 d-flex align-items-center">
+                                    <i class="fa fa-users me-2"></i> จัดการสิทธิ์ผู้ใช้
+                                </a>
+                                <a href="/web/session/logout?redirect=/it-service" class="btn btn-lg btn-outline-danger shadow-sm px-3 py-2 d-flex align-items-center border-0 text-danger">
+                                    <i class="fa fa-sign-out me-2"></i> ออกจากระบบ
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Premium Stats Grid - Purple Dashboard Style -->
+                    <div class="row g-3 mb-4 it-fade-in">
+                        <!-- 1. ความพึงพอใจ -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/tickets" class="text-decoration-none">
+                                <div class="it-stat-card it-stat-purple">
+                                    <div class="stat-icon"><i class="fa fa-star"/></div>
+                                    <div class="stat-num"><t t-esc="rating_count or 0"/></div>
+                                    <div class="stat-label">ความพึงพอใจ</div>
+                                    <div class="small mt-1" style="color: var(--it-text-2); font-size:0.72rem;">รายละเอียดประเมินผล</div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 2. ใบแจ้งซ่อม -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/ticket/select" class="text-decoration-none">
+                                <div class="it-stat-card it-stat-pink">
+                                    <div class="stat-icon"><i class="fa fa-ticket"/></div>
+                                    <div class="stat-num"><t t-esc="ticket_count or 0"/></div>
+                                    <div class="stat-label">ใบแจ้งซ่อม</div>
+                                    <div class="small mt-1" style="color: var(--it-text-2); font-size:0.72rem;">จัดการใบแจ้งซ่อม</div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 3. กำลังดำเนินการ -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/tickets?state=pending" class="text-decoration-none">
+                                <div class="it-stat-card it-stat-yellow">
+                                    <div class="stat-icon"><i class="fa fa-wrench"/></div>
+                                    <div class="stat-num"><t t-esc="open_ticket_count or 0"/></div>
+                                    <div class="stat-label">กำลังดำเนินการ</div>
+                                    <div class="small mt-1" style="color: var(--it-text-2); font-size:0.72rem;">งานกำลังซ่อม/รอตรวจ</div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 4. อุปกรณ์ -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/assets" class="text-decoration-none">
+                                <div class="it-stat-card it-stat-teal">
+                                    <div class="stat-icon"><i class="fa fa-laptop"/></div>
+                                    <div class="stat-num"><t t-esc="asset_count or 0"/></div>
+                                    <div class="stat-label">ทรัพย์สินไอที</div>
+                                    <div class="small mt-1" style="color: var(--it-text-2); font-size:0.72rem;">อุปกรณ์ของคุณ</div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 5. ค่าใช้จ่าย -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/expenses" class="text-decoration-none">
+                                <div class="it-stat-card it-stat-green">
+                                    <div class="stat-icon"><i class="fa fa-money"/></div>
+                                    <div class="stat-num" style="font-size:1.4rem;"><t t-esc="'฿{:,.0f}'.format(total_expense or 0)"/></div>
+                                    <div class="stat-label">ค่าใช้จ่าย</div>
+                                    <div class="small mt-1" style="color: var(--it-text-2); font-size:0.72rem;">สรุปรายการค่าใช้จ่าย</div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 6. ศูนย์ความรู้ -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/knowledge" class="text-decoration-none">
+                                <div class="it-stat-card" style="background:linear-gradient(135deg,var(--it-primary),var(--it-primary-light));color:#fff;">
+                                    <div class="stat-icon" style="background:rgba(255,255,255,0.2);color:#fff;"><i class="fa fa-book"/></div>
+                                    <div class="stat-num" style="color:#fff;"><t t-esc="kb_count or 0"/></div>
+                                    <div class="stat-label" style="color:rgba(255,255,255,0.8);">ศูนย์ความรู้</div>
+                                    <div class="small mt-1" style="color:rgba(255,255,255,0.6);font-size:0.72rem;">คู่มือและวิธีแก้ปัญหา</div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <!-- 1. ความพึงพอใจ -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/tickets" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm border-top border-info transition-hover text-center p-2" style="border-top-width: 4px !important; border-top-color: #0ea5e9 !important;">
+                                    <div class="card-body p-2">
+                                        <div class="stat-icon mx-auto mb-2" style="background-color: #e0f2fe; color: #0ea5e9; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fa fa-star fa-lg"></i>
+                                        </div>
+                                        <h6 class="text-dark font-weight-bold mb-1 small">ความพึงพอใจ</h6>
+                                        <div class="text-muted" style="font-size: 0.65rem;">รายละเอียดประเมินผล</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 2. ใบแจ้งซ่อม -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/ticket/select" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm border-top border-primary transition-hover text-center p-2" style="border-top-width: 4px !important;">
+                                    <div class="card-body p-2">
+                                        <div class="stat-icon bg-accent-light mx-auto mb-2" style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fa fa-ticket fa-lg"></i>
+                                        </div>
+                                        <h6 class="text-dark font-weight-bold mb-1 small">ใบแจ้งซ่อม</h6>
+                                        <div class="text-muted" style="font-size: 0.65rem;">จัดการใบแจ้งซ่อม</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 3. กำลังดำเนินการ -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/tickets?state=pending" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm border-top border-warning transition-hover text-center p-2" style="border-top-width: 4px !important;">
+                                    <div class="card-body p-2">
+                                        <div class="stat-icon bg-warning-light mx-auto mb-2" style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fa fa-wrench fa-lg"></i>
+                                        </div>
+                                        <h6 class="text-dark font-weight-bold mb-1 small">กำลังดำเนินการ</h6>
+                                        <div class="text-muted" style="font-size: 0.65rem;">งานกำลังซ่อม/รอตรวจ</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 4. อุปกรณ์ -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/assets" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm border-top border-success transition-hover text-center p-2" style="border-top-width: 4px !important;">
+                                    <div class="card-body p-2">
+                                        <div class="stat-icon bg-success-light mx-auto mb-2" style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fa fa-laptop fa-lg"></i>
+                                        </div>
+                                        <h6 class="text-dark font-weight-bold mb-1 small">อุปกรณ์ของคุณ</h6>
+                                        <div class="text-muted" style="font-size: 0.65rem;">ทรัพย์สินไอที</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 5. ค่าใช้จ่าย -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/expenses" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm border-top border-primary transition-hover text-center p-2" style="border-top-width: 4px !important;">
+                                    <div class="card-body p-2">
+                                        <div class="stat-icon bg-primary-light mx-auto mb-2" style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fa fa-money fa-lg"></i>
+                                        </div>
+                                        <h6 class="text-dark font-weight-bold mb-1 small">ค่าใช้จ่ายของฉัน</h6>
+                                        <div class="text-muted" style="font-size: 0.65rem;">สรุปรายการค่าใช้จ่าย</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+
+                        <!-- 6. ศูนย์ความรู้ -->
+                        <div class="col-6 col-md-4 col-lg">
+                            <a href="/it/knowledge" class="text-decoration-none">
+                                <div class="card h-100 border-0 shadow-sm border-top border-info transition-hover text-center p-2" style="border-top-width: 4px !important; border-top-color: #0ea5e9 !important;">
+                                    <div class="card-body p-2">
+                                        <div class="stat-icon mx-auto mb-2" style="width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background-color: #e0f2fe; color: #0ea5e9;">
+                                            <i class="fa fa-book fa-lg"></i>
+                                        </div>
+                                        <h6 class="text-dark font-weight-bold mb-1 small">ศูนย์ความรู้</h6>
+                                        <div class="text-muted" style="font-size: 0.65rem;">คู่มือและวิธีแก้ปัญหา</div>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <!-- Left Column: Recent Tickets -->
+                        <div class="col-lg-8 mb-4">
+                            <div class="card shadow-sm border-0 h-100">
+                                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 font-weight-bold">รายการแจ้งซ่อมล่าสุด</h5>
+                                    <a href="/it/tickets" class="btn btn-sm btn-outline-primary">ดูทั้งหมด</a>
+                                </div>
+                                <div class="card-body p-0">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover mb-0">
+                                            <thead>
+                                                <tr>
+                                                    <th>วันที่ / หัวข้อ</th>
+                                                    <th>ผู้แจ้งเคส</th>
+                                                    <th>สถานะ</th>
+                                                    <th class="text-end">ราคา</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <t t-foreach="recent_tickets" t-as="ticket">
+                                                    <tr>
+                                                        <td>
+                                                            <div class="small text-muted">
+                                                                <span t-field="ticket.create_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                                            </div>
+                                                            <a t-attf-href="/it/ticket/#{ticket.id}" class="font-weight-bold text-dark"><t t-esc="ticket.name"/></a>
+                                                        </td>
+                                                        <td>
+                                                            <div class="d-flex align-items-center">
+                                                                <img t-attf-src="/web/image/res.partner/#{ticket.partner_id.id}/image_128"
+                                                                     class="rounded-circle me-2 border shadow-sm"
+                                                                     style="width: 24px; height: 24px; object-fit: cover;"
+                                                                     alt="Avatar"/>
+                                                                <span class="small font-weight-bold" t-esc="ticket.partner_id.name"/>
+                                                            </div>
+                                                        </td>
+                                                        <td>
+                                                            <span t-if="ticket.state == 'new'" class="badge bg-warning-light text-warning border">รอดำเนินการ</span>
+                                                            <span t-if="ticket.state == 'in_progress'" class="badge bg-warning text-dark">กำลังดำเนินการ</span>
+                                                            <span t-if="ticket.state == 'waiting_approval'" class="badge bg-info-light text-info border">รออนุมัติ</span>
+                                                            <span t-if="ticket.state == 'waiting_part'" class="badge bg-warning text-dark">รออะไหล่ / พักงาน</span>
+                                                            <span t-if="ticket.state == 'solved'" class="badge bg-info text-white">รอตรวจรับ</span>
+                                                            <span t-if="ticket.state == 'closed'" class="badge bg-success text-white">สำเร็จ</span>
+                                                            <span t-if="ticket.state == 'cancelled'" class="badge bg-secondary text-white">ยกเลิก</span>
+                                                        </td>
+                                                        <td class="text-end">
+                                                            ฿<t t-esc="'{:,.2f}'.format(ticket.repair_cost)"/>
+                                                        </td>
+                                                    </tr>
+                                                </t>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Stats & Comparison -->
+                        <div class="col-lg-4 mb-4">
+                            <!-- IT Access Rights -->
+                            <div t-if="user_access_types" class="card shadow-sm border-0 mb-4">
+                                <div class="card-header bg-white">
+                                    <h5 class="mb-0 font-weight-bold"><i class="fa fa-shield me-2 text-primary"></i> สิทธิ์การใช้งานของคุณ</h5>
+                                </div>
+                                <div class="card-body p-0">
+                                    <ul class="list-group list-group-flush">
+                                        <t t-foreach="user_access_types" t-as="access_type">
+                                            <li class="list-group-item d-flex justify-content-between align-items-center py-3">
+                                                <div>
+                                                    <div class="font-weight-bold"><t t-esc="access_type.name"/></div>
+                                                    <div class="text-muted small">
+                                                        <t t-if="access_type.category_id.code == 'software'"><i class="fa fa-cube me-1"></i> <t t-esc="access_type.category_id.name"/></t>
+                                                        <t t-elif="access_type.category_id.code == 'drive'"><i class="fa fa-folder-open me-1"></i> <t t-esc="access_type.category_id.name"/></t>
+                                                        <t t-elif="access_type.category_id.code == 'system'"><i class="fa fa-lock me-1"></i> <t t-esc="access_type.category_id.name"/></t>
+                                                        <t t-elif="access_type.category_id.code == 'vpn'"><i class="fa fa-globe me-1"></i> <t t-esc="access_type.category_id.name"/></t>
+                                                        <t t-else=""><i class="fa fa-tag me-1"></i> <t t-esc="access_type.category_id.name"/></t>
+                                                    </div>
+                                                </div>
+                                                <span class="badge rounded-pill bg-success-light text-success px-3">Active</span>
+                                            </li>
+                                        </t>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- Ticket Stats by Type -->
+                            <div class="card shadow-sm border-0 mb-4">
+                                <div class="card-header bg-white">
+                                    <h5 class="mb-0 font-weight-bold">แยกตามประเภทการซ่อม</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div t-foreach="ticket_stats" t-as="stat" class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-1">
+                                            <span class="text-capitalize" t-esc="stat['problem_type'] or 'อื่นๆ'"/>
+                                            <span class="font-weight-bold" t-esc="stat['problem_type_count']"/>
+                                        </div>
+                                        <div class="progress" style="height: 8px;">
+                                            <t t-set="percent" t-value="(stat['problem_type_count'] / ticket_count * 100) if ticket_count else 0"/>
+                                            <div class="progress-bar bg-accent" role="progressbar" t-attf-style="width: #{percent}%; background-color: var(--itsm-accent);" t-att-aria-valuenow="percent" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Top 5 อุปกรณ์ที่ซ่อมบ่อย -->
+                                    <div class="mt-4 pt-3 border-top">
+                                        <h6 class="font-weight-bold mb-3">อุปกรณ์ที่ซ่อมบ่อยที่สุด (Top 5)</h6>
+                                        <t t-set="rank" t-value="0"/>
+                                        <div t-foreach="top_assets" t-as="top" class="d-flex align-items-center mb-2">
+                                            <t t-set="rank" t-value="rank + 1"/>
+                                            <div class="me-3 font-weight-bold text-muted" style="width: 20px;"><t t-esc="rank"/></div>
+                                            <div class="bg-light rounded p-2 me-3 text-primary"><i class="fa fa-laptop"></i></div>
+                                            <div class="flex-grow-1 overflow-hidden">
+                                                <div class="text-truncate small font-weight-bold" t-esc="request.env['it.asset'].browse(top['asset_id'][0]).name"/>
+                                                <div class="text-muted" style="font-size: 0.7rem;"><t t-esc="top['asset_id_count']"/> ครั้ง</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- สรุปคะแนนดาว -->
+                                    <div class="mt-4 pt-3 border-top">
+                                        <h6 class="font-weight-bold mb-3">สรุปคะแนนประเมิน (แยกดาว)</h6>
+                                        <div t-foreach="rating_breakdown" t-as="r" class="d-flex align-items-center mb-2">
+                                            <div class="me-2 text-muted" style="width: 50px; font-size: 0.8rem;">
+                                                <t t-esc="r['stars']"/> <i class="fa fa-star text-warning small"></i>
+                                            </div>
+                                            <div class="progress flex-grow-1" style="height: 8px; border-radius: 4px; background-color: #f1f5f9;">
+                                                <div class="progress-bar bg-warning" role="progressbar" t-attf-style="width: #{r['percent']}%" t-att-aria-valuenow="r['percent']" aria-valuemin="0" aria-valuemax="100"></div>
+                                            </div>
+                                            <div class="ms-2 text-muted" style="width: 35px; font-size: 0.8rem; text-align: right;"><t t-esc="r['count']"/></div>
+                                        </div>
+                                        <div class="mt-3 text-center">
+                                            <div class="h3 font-weight-bold mb-0 text-primary">
+                                                <t t-set="final_avg" t-value="global_avg_rating if is_manager else avg_rating"/>
+                                                <t t-esc="'{:.1f}'.format(final_avg or 0)"/> / 5
+                                            </div>
+                                            <div class="small text-muted">จากทั้งหมด <t t-esc="global_rating_count if is_manager else rating_count or 0"/> การประเมิน</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Dashboard inject เดิม (ยังคงไว้สำหรับหน้า /my ที่ Odoo มาตรฐาน) -->
+    <template id="portal_itsm_dashboard" inherit_id="portal.portal_my_home" priority="1">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="before">
+            <!-- แสดง link ไปยัง IT Portal แทนที่จะ inject dashboard เต็มๆ -->
+            <div class="alert alert-info d-flex align-items-center gap-3 mb-4">
+                <i class="fa fa-desktop fa-2x text-primary"></i>
+                <div>
+                    <strong>ระบบ IT Service Management</strong><br/>
+                    <a href="/It" class="btn btn-primary btn-sm mt-2">
+                        <i class="fa fa-arrow-right me-1"></i> เข้าสู่ IT Portal
+                    </a>
+                </div>
+            </div>
+        </xpath>
+    </template>
+
+    <!-- Hide Connection & Security Card using CSS instead of removal to avoid JS errors -->
+    <template id="portal_my_home_hide_security" inherit_id="portal.portal_my_home" priority="100">
+        <xpath expr="//div[@id='portal_common_category']" position="attributes">
+            <attribute name="class" add="d-none" separator=" "/>
+        </xpath>
+    </template>
+
+    <!-- My Assets List Page -->
+    <template id="portal_my_assets" name="My IT Assets">
+        <t t-call="portal.portal_layout">
+            <div class="mt-2 mb-3">
+                <a href="/It" class="btn btn-outline-primary btn-sm rounded-pill shadow-sm px-3">
+                    <i class="fa fa-chevron-left me-1"></i> กลับหน้าหลักไอที
+                </a>
+            </div>
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">ทรัพย์สินไอที</t>
+            </t>
+            <t t-if="not assets">
+                <p class="mt-4">ในขณะนี้ยังไม่มีทรัพย์สินที่มอบหมายให้คุณ</p>
+            </t>
+            <t t-if="assets" t-call="portal.portal_table">
+                <thead>
+                    <tr class="active">
+                        <th>ชื่อทรัพย์สิน</th>
+                        <th>รหัสอุปกรณ์</th>
+                        <th>หมวดหมู่</th>
+                        <th>สถานะ</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="assets" t-as="asset">
+                        <tr>
+                            <td>
+                                <a t-attf-href="/it/asset/#{asset.id}"><t t-esc="asset.name"/></a>
+                            </td>
+                            <td><t t-esc="asset.device_code"/></td>
+                            <td><t t-esc="asset.category_id.name"/></td>
+                            <td>
+                                <span t-if="asset.status == 'in_use'" class="badge text-bg-success">กำลังใช้งาน</span>
+                                <span t-if="asset.status == 'spare'" class="badge text-bg-warning">สำรอง</span>
+                                <span t-if="asset.status == 'repair'" class="badge text-bg-danger">ส่งซ่อม</span>
+                                <span t-if="asset.status == 'retired'" class="badge text-bg-secondary">จำหน่าย</span>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <!-- Asset Detail Page -->
+    <template id="portal_asset_page" name="IT Asset Details">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="False"/>
+            
+            <div t-if="report_success" class="alert alert-success mt-4">
+                ส่งข้อมูลแจ้งซ่อมเรียบร้อยแล้ว ใบแจ้งซ่อมถูกสร้างขึ้นแล้ว
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="mb-0">ทรัพย์สินไอที: <span t-esc="asset.name"/></h3>
+                    
+                    <a t-attf-href="/it/asset/#{asset.id}/report" class="btn btn-warning">
+                        <i class="fa fa-exclamation-triangle me-1"></i> แจ้งปัญหา
+                    </a>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Asset Image -->
+                        <div class="col-md-3 mb-4 text-center">
+                            <img t-if="asset.image_1920" t-attf-src="/web/image/it.asset/#{asset.id}/image_1920" class="img-fluid rounded border shadow-sm" style="max-height: 250px; object-fit: cover;"/>
+                            <div t-else="" class="bg-light d-flex align-items-center justify-content-center rounded border" style="height: 200px;">
+                                <i class="fa fa-laptop fa-5x text-muted"></i>
+                            </div>
+                        </div>
+                        
+                        <!-- Asset Details -->
+                        <div class="col-md-9">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <strong>รหัสทรัพย์สิน:</strong> <span t-esc="asset.asset_code"/>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>หมายเลขเครื่อง:</strong> <span t-esc="asset.serial_number"/>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>รหัสอุปกรณ์:</strong> <span t-esc="asset.device_code"/>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>สถานะ:</strong> 
+                                    <span t-if="asset.status == 'in_use'" class="badge text-bg-success">กำลังใช้งาน</span>
+                                    <span t-if="asset.status == 'spare'" class="badge text-bg-warning">สำรอง</span>
+                                    <span t-if="asset.status == 'repair'" class="badge text-bg-danger">ส่งซ่อม</span>
+                                    <span t-if="asset.status == 'retired'" class="badge text-bg-secondary">จำหน่าย</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>ประเภททรัพย์สิน:</strong> 
+                                    <span t-if="asset.asset_type == 'hardware'"><i class="fa fa-desktop me-1"></i> ฮาร์ดแวร์</span>
+                                    <span t-if="asset.asset_type == 'software'"><i class="fa fa-code me-1"></i> ซอฟต์แวร์</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>หมวดหมู่:</strong> <span t-esc="asset.category_id.name"/>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>สถานที่ตั้ง:</strong> <span t-esc="asset.location_id.name"/>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>แผนกที่รับผิดชอบ:</strong> <span t-esc="asset.department_id.name or '-'"/>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>วันที่จัดซื้อ:</strong> 
+                                    <span t-if="asset.purchase_date" t-field="asset.purchase_date" t-options='{"widget": "date"}'/>
+                                    <span t-else="" class="text-muted">-</span>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <strong>วันที่หมดประกัน:</strong> 
+                                    <span t-if="asset.warranty_expire" t-field="asset.warranty_expire" t-options='{"widget": "date"}'/>
+                                    <span t-else="" class="text-muted">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Repair History Section -->
+                    <div class="mt-4 border-top pt-4">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="mb-0 font-weight-bold">ประวัติการแจ้งซ่อม</h4>
+                            <div class="badge badge-cost px-3 py-2">
+                                <span class="text-muted small me-2">รวมค่าซ่อม:</span>
+                                <span class="h5 mb-0 font-weight-bold">฿<t t-esc="'{:,.2f}'.format(sum(history_tickets.mapped('repair_cost')))"/></span>
+                            </div>
+                        </div>
+                        
+                        <div t-if="not history_tickets" class="text-center py-5 bg-light rounded shadow-inner">
+                            <i class="fa fa-history fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">ยังไม่มีประวัติการแจ้งซ่อมสำหรับสินทรัพย์ชิ้นนี้</p>
+                        </div>
+                        
+                        <div t-if="history_tickets" class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>วันที่</th>
+                                        <th>หัวข้อปัญหา / รายละเอียด</th>
+                                        <th>สถานะ</th>
+                                        <th class="text-right">ค่าใช้จ่าย</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="history_tickets" t-as="ticket">
+                                        <tr>
+                                            <td class="text-muted"><span t-field="ticket.create_date" t-options='{"widget": "date"}'/></td>
+                                            <td>
+                                                <a t-attf-href="/it/ticket/#{ticket.id}" class="font-weight-bold text-dark"><t t-esc="ticket.name"/></a>
+                                                <div class="small text-muted text-truncate" style="max-width: 300px;"><t t-esc="ticket.description"/></div>
+                                            </td>
+                                            <td>
+                                                <span t-if="ticket.state == 'new'" class="badge bg-warning-light text-warning border">รอดำเนินการ</span>
+                                                <span t-if="ticket.state == 'in_progress'" class="badge bg-warning text-dark">กำลังดำเนินการ</span>
+                                                <span t-if="ticket.state == 'waiting_approval'" class="badge bg-info-light text-info border">รออนุมัติ</span>
+                                                <span t-if="ticket.state == 'waiting_part'" class="badge bg-warning text-dark">รออะไหล่ / พักงาน</span>
+                                                <span t-if="ticket.state == 'solved'" class="badge bg-info text-white">รอตรวจรับ</span>
+                                                <span t-if="ticket.state == 'closed'" class="badge bg-success text-white">สำเร็จ</span>
+                                                <span t-if="ticket.state == 'cancelled'" class="badge bg-secondary text-white">ยกเลิก</span>
+                                            </td>
+                                            <td class="text-end font-weight-bold">
+                                                <t t-if="ticket.repair_cost">
+                                                    ฿<t t-esc="'{:,.2f}'.format(ticket.repair_cost)"/>
+                                                </t>
+                                                <t t-else="">-</t>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Report Issue Form -->
+    <template id="portal_asset_report_form" name="Report IT Issue">
+        <t t-call="portal.portal_layout">
+            <div class="card mt-4 mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">แจ้งปัญหาไอที - <t t-esc="asset.name"/></h4>
+                </div>
+                <div class="card-body">
+                    <form action="/it/asset/submit_issue" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="asset_id" t-att-value="asset.id"/>
+                        
+                        <div class="form-group mb-3">
+                            <label for="problem_type" class="fw-bold">ประเภทปัญหา</label>
+                            <select name="problem_type" id="problem_type" class="form-control form-select" required="1">
+                                <option value="hardware">ฮาร์ดแวร์</option>
+                                <option value="software">ซอฟต์แวร์</option>
+                                <option value="network">เครือข่ายอินเทอร์เน็ต</option>
+                                <option value="printer">เครื่องพิมพ์</option>
+                                <option value="other" selected="1">อื่นๆ</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label for="description_select" class="fw-bold">รายละเอียดปัญหา <span class="text-danger">*</span></label>
+                            <select name="description_select" id="description_select" class="form-select form-control" required="1">
+                                <option value="">-- กรุณาเลือกรายละเอียดปัญหา --</option>
+                                <t t-foreach="issue_details" t-as="detail">
+                                    <option t-att-value="detail.name"><t t-esc="detail.name"/></option>
+                                </t>
+                            </select>
+                            <div class="form-text text-muted mt-1">
+                                <i class="fa fa-info-circle me-1"></i>
+                                โปรดเลือกหัวข้อที่ตรงกับปัญหาของคุณมากที่สุด
+                            </div>
+                        </div>
+                        
+                        <div class="form-group mb-4">
+                            <label for="attachment" class="fw-bold">แนบรูปภาพปัญหา (ถ้ามี)</label>
+                            <input type="file" name="attachment" id="attachment" class="form-control" accept="image/*"/>
+                            <small class="text-muted">รองรับไฟล์ภาพ JPEG, PNG</small>
+                        </div>
+                        
+                        <div class="form-group d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">ส่งข้อมูลการแจ้งซ่อม</button>
+                            <a t-attf-href="/it/asset/#{asset.id}" class="btn btn-secondary">ยกเลิก</a>
+                        </div>
+                    </form>
+
+                    <!-- เพิ่มเติม: แสดงประวัติการแจ้งซ่อมของสินทรัพย์นี้ในหน้าแจ้งปัญหาด้วย เพื่อความสะดวก -->
+                    <div class="mt-5 border-top pt-4">
+                        <h5 class="mb-4 font-weight-bold text-dark"><i class="fa fa-history me-2"></i> ประวัติการซ่อมล่าสุดของอุปกรณ์นี้</h5>
+                        <t t-if="not history_tickets">
+                            <p class="text-muted small">ยังไม่มีประวัติการซ่อม</p>
+                        </t>
+                        <div t-if="history_tickets" class="table-responsive">
+                            <table class="table table-sm table-hover">
+                                <thead class="table-light">
+                                    <tr class="small">
+                                        <th>วันที่</th>
+                                        <th>หัวข้อ</th>
+                                        <th>สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="history_tickets[:5]" t-as="hist">
+                                        <tr class="small">
+                                            <td class="text-muted"><span t-field="hist.create_date" t-options='{"widget": "date"}'/></td>
+                                            <td class="font-weight-bold"><t t-esc="hist.name"/></td>
+                                            <td>
+                                                <span t-if="hist.state == 'new'" class="badge text-bg-primary" style="font-size: 0.7rem;">ใหม่</span>
+                                                <span t-if="hist.state == 'in_progress'" class="badge text-bg-info" style="font-size: 0.7rem;">กำลังทำ</span>
+                                                <span t-if="hist.state == 'solved'" class="badge text-bg-success" style="font-size: 0.7rem;">สำเร็จ</span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Menu Entry in My Account for Tickets -->
+    <template id="portal_my_home_menu_ticket" name="Portal layout : ticket menu entries" inherit_id="portal.portal_breadcrumbs" priority="25">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <!-- แถบ Breadcrumbs สำหรับการแจ้งซ่อม: แสดงเฉพาะเมื่ออยู่ในหน้าเกี่ยวกับการแจ้งซ่อมเท่านั้น -->
+            <li t-if="page_name in ['ticket', 'new_ticket']" t-attf-class="breadcrumb-item #{'active ' if not ticket and page_name != 'new_ticket' else ''}">
+                <a t-if="ticket or page_name == 'new_ticket'" t-attf-href="/it/tickets?#{keep_query()}">รายการแจ้งซ่อมของฉัน</a>
+                <t t-else="">รายการแจ้งซ่อมของฉัน</t>
+            </li>
+            <li t-if="ticket and page_name == 'ticket'" class="breadcrumb-item active">
+                <t t-esc="ticket.name"/>
+            </li>
+            <li t-if="page_name == 'new_ticket'" class="breadcrumb-item active">
+                สร้างใบแจ้งซ่อม
+            </li>
+        </xpath>
+    </template>
+
+    <template id="portal_my_home_ticket" name="Show IT Tickets" inherit_id="portal.portal_my_home" customize_show="True" priority="25">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">รายการแจ้งซ่อมของฉัน</t>
+                <t t-set="url" t-value="'/it/tickets'"/>
+                <t t-set="placeholder_count" t-value="'ticket_count'"/>
+                <t t-set="show_count" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <template id="portal_my_home_expense" name="Show IT Expenses" inherit_id="portal.portal_my_home" customize_show="True" priority="30">
+        <xpath expr="//div[hasclass('o_portal_docs')]" position="inside">
+            <t t-call="portal.portal_docs_entry">
+                <t t-set="title">สรุปค่าใช้จ่ายการซ่อมของฉัน</t>
+                <t t-set="url" t-value="'/it/expenses'"/>
+                <t t-set="placeholder_count" t-value="'expense_count'"/>
+                <t t-set="show_count" t-value="True"/>
+            </t>
+        </xpath>
+    </template>
+
+    <!-- My Tickets List Page -->
+    <template id="portal_my_tickets" name="My IT Tickets">
+        <t t-call="portal.portal_layout">
+            <div class="mt-2 mb-3">
+                <a href="/It" class="btn btn-outline-primary btn-sm rounded-pill shadow-sm px-3">
+                    <i class="fa fa-chevron-left me-1"></i> กลับหน้าหลักไอที
+                </a>
+            </div>
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">รายการแจ้งปัญหาไอที</t>
+            </t>
+            
+            <div t-if="report_success" class="alert alert-success mt-4">
+                ส่งเรื่องแจ้งซ่อมของคุณเรียบร้อยแล้ว
+            </div>
+
+            <div class="mb-3 mt-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+                <a href="/it/ticket/new" class="btn btn-primary shadow-sm"><i class="fa fa-plus me-1"></i> แจ้งซ่อมใหม่</a>
+                
+                <form t-attf-action="/it/tickets" method="get" class="d-flex flex-wrap align-items-center gap-2 bg-white p-2 rounded shadow-sm border" style="border-left: 4px solid #007bff !important;">
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="small text-muted fw-bold">จาก:</span>
+                        <input type="date" name="date_from" t-att-value="date_from" class="form-control form-control-sm border-primary" style="width: 150px;"/>
+                    </div>
+                    <div class="d-flex align-items-center gap-1">
+                        <span class="small text-muted fw-bold">ถึง:</span>
+                        <input type="date" name="date_to" t-att-value="date_to" class="form-control form-control-sm border-primary" style="width: 150px;"/>
+                    </div>
+                    
+                    <div class="btn-group gap-1">
+                        <button type="submit" class="btn btn-sm btn-primary shadow-sm" title="กดเพื่อกรองข้อมูล">
+                            <i class="fa fa-search me-1"></i> ตกลง
+                        </button>
+                        <a href="/it/tickets" class="btn btn-sm btn-outline-secondary shadow-sm" title="ล้างค่าตัวกรอง">
+                            <i class="fa fa-refresh"></i> ล้างค่า
+                        </a>
+                    </div>
+
+                    <div class="ms-md-3 ps-md-3 border-start d-flex gap-1">
+                        <button type="button" class="btn btn-sm btn-success shadow-sm" onclick="const f=this.form; window.location.href='/it/tickets/export/excel?date_from='+f.date_from.value+'&amp;date_to='+f.date_to.value;">
+                            <i class="fa fa-file-excel-o"></i> Excel
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger shadow-sm" onclick="const f=this.form; window.open('/it/tickets/print/pdf?date_from='+f.date_from.value+'&amp;date_to='+f.date_to.value, '_blank');">
+                            <i class="fa fa-file-pdf-o"></i> PDF
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <t t-if="tickets" t-call="portal.portal_table">
+                <thead>
+                    <tr class="active">
+                        <th>รายการแจ้งซ่อม</th>
+                        <th>ประเภท</th>
+                        <th>ผู้แจ้งเคส</th>
+                        <th>สถานะ</th>
+                        <th class="text-right">ค่าใช้จ่าย</th>
+                        <t t-if="request.env.user.has_group('itsm_core.group_itsm_user') or request.env.user.has_group('itsm_core.group_itsm_manager')">
+                            <th class="text-center">ดำเนินการ</th>
+                        </t>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="tickets" t-as="ticket">
+                        <tr>
+                             <td>
+                                 <a t-attf-href="/it/ticket/#{ticket.id}" class="font-weight-bold text-dark"><t t-esc="ticket.name"/></a>
+                                 <div class="small text-muted">
+                                     <!-- แก้ไขปัญหาการแสดงผลและบังคับรูปแบบวันที่ให้เป็น วัน/เดือน/ปี (dd/MM/yyyy) -->
+                                     <span t-field="ticket.create_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                 </div>
+                             </td>
+                            <td>
+                                <t t-if="ticket.problem_category_id">
+                                    <span class="badge bg-light text-dark border"><t t-esc="ticket.problem_category_id.name"/></span>
+                                </t>
+                                <t t-elif="ticket.ticket_type == 'request'">
+                                    <span class="badge bg-info text-white border">ร้องขอบริการ</span>
+                                </t>
+                                <t t-else="">
+                                    <span class="badge bg-light text-dark border"><t t-esc="ticket.problem_type or 'อื่นๆ'"/></span>
+                                </t>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img t-attf-src="/web/image/res.partner/#{ticket.partner_id.id}/image_128" 
+                                         class="rounded-circle me-2 border shadow-sm" 
+                                         style="width: 24px; height: 24px; object-fit: cover;" 
+                                         alt="Avatar"/>
+                                    <span class="small font-weight-bold" t-esc="ticket.partner_id.name"/>
+                                </div>
+                            </td>
+                            <td>
+                                <span t-if="ticket.state == 'new'" class="badge bg-warning-light text-warning border">รอดำเนินการ</span>
+                                <span t-if="ticket.state == 'in_progress'" class="badge bg-warning text-dark">กำลังดำเนินการ</span>
+                                <span t-if="ticket.state == 'waiting_approval'" class="badge bg-info-light text-info border">รออนุมัติ</span>
+                                <span t-if="ticket.state == 'waiting_part'" class="badge bg-warning text-dark">รออะไหล่ / พักงาน</span>
+                                <span t-if="ticket.state == 'solved'" class="badge bg-info text-white">รอตรวจรับ</span>
+                                <span t-if="ticket.state == 'closed'" class="badge bg-success text-white">สำเร็จ</span>
+                                <span t-if="ticket.state == 'cancelled'" class="badge bg-secondary text-white">ยกเลิก</span>
+                            </td>
+                            <td class="text-end font-weight-bold">
+                                ฿<t t-esc="'{:,.2f}'.format(ticket.repair_cost)"/>
+                            </td>
+                            <t t-if="request.env.user.has_group('itsm_core.group_itsm_user') or request.env.user.has_group('itsm_core.group_itsm_manager')">
+                                <td class="text-center">
+                                    <form t-if="ticket.state == 'new'" t-attf-action="/it/ticket/#{ticket.id}/action" method="post" style="display:inline;">
+                                        <input type="hidden" name="action" value="start"/>
+                                        <button type="submit" class="btn btn-sm btn-primary shadow-sm" title="รับเคสและเริ่มงาน">
+                                            <i class="fa fa-play me-1"></i> เริ่มงาน
+                                        </button>
+                                    </form>
+                                    <a t-if="ticket.state == 'in_progress'" t-attf-href="/it/ticket/#{ticket.id}" class="btn btn-sm btn-info shadow-sm text-white" title="บันทึกแก้ไขความคืบหน้า">
+                                        <i class="fa fa-wrench me-1"></i> จัดการ
+                                    </a>
+                                    <span t-if="ticket.state in ['solved', 'closed', 'cancelled']" class="text-muted small">
+                                        <i class="fa fa-check-circle"></i> เสร็จสิ้น
+                                    </span>
+                                </td>
+                            </t>
+                        </tr>
+                    </t>
+                </tbody>
+            </t>
+        </t>
+    </template>
+
+    <!-- หน้าเลือกประเภทการแจ้ง: แจ้งซ่อม หรือ ร้องขอบริการ -->
+    <template id="portal_ticket_type_select" name="Select IT Ticket Type">
+        <t t-call="portal.portal_layout">
+            <div class="container py-5">
+                <div class="text-center mb-5">
+                    <h2 class="fw-bold text-dark">กรุณาเลือกประเภทการแจ้ง</h2>
+                    <p class="text-muted">เลือกประเภทที่ตรงกับความต้องการของคุณ</p>
+                </div>
+                <div class="row justify-content-center g-4">
+
+                    <!-- การ์ด: แจ้งซ่อม (Incident) -->
+                    <div class="col-md-5">
+                        <a href="/it/ticket/new?ticket_type=incident" class="text-decoration-none">
+                            <div class="card border-0 shadow-lg h-100 text-center p-4" style="border-top: 5px solid #e74c3c !important; border-radius: 16px; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform='translateY(0)'">
+                                <div class="card-body">
+                                    <div class="mb-4" style="width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg,#ff6b6b,#e74c3c); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                        <i class="fa fa-wrench fa-2x text-white"></i>
+                                    </div>
+                                    <h4 class="fw-bold text-danger mb-2">แจ้งซ่อม</h4>
+                                    <p class="badge bg-danger mb-3">Incident</p>
+                                    <p class="text-muted small">ใช้สำหรับแจ้งเหตุขัดข้องที่ต้องการความช่วยเหลือ เช่น อุปกรณ์เสีย, โปรแกรมทำงานผิดปกติ หรือปัญหาด้านเครือข่าย</p>
+                                    <div class="btn btn-danger btn-lg px-5 mt-2">
+                                        <i class="fa fa-arrow-right me-2"></i> แจ้งซ่อม
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                    <!-- การ์ด: ร้องขอบริการ (Service Request) -->
+                    <div class="col-md-5">
+                        <a href="/it/ticket/new?ticket_type=request" class="text-decoration-none">
+                            <div class="card border-0 shadow-lg h-100 text-center p-4" style="border-top: 5px solid #3498db !important; border-radius: 16px; transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-6px)'" onmouseout="this.style.transform='translateY(0)'">
+                                <div class="card-body">
+                                    <div class="mb-4" style="width: 70px; height: 70px; border-radius: 50%; background: linear-gradient(135deg,#74b9ff,#3498db); display: flex; align-items: center; justify-content: center; margin: 0 auto;">
+                                        <i class="fa fa-clipboard fa-2x text-white"></i>
+                                    </div>
+                                    <h4 class="fw-bold text-primary mb-2">ร้องขอบริการ</h4>
+                                    <p class="badge bg-primary mb-3">Service Request</p>
+                                    <p class="text-muted small">ใช้สำหรับขอรับการบริการหรือขอสิทธิการใช้งาน เช่น ติดตั้งโปรแกรม, ขอย้ายอุปกรณ์ หรือขอสิทธิ์การเข้าถึงข้อมูล</p>
+                                    <div class="btn btn-primary btn-lg px-5 mt-2">
+                                        <i class="fa fa-arrow-right me-2"></i> ร้องขอบริการ
+                                    </div>
+                                </div>
+                            </div>
+                        </a>
+                    </div>
+
+                </div>
+                <div class="text-center mt-4">
+                    <a href="/it/tickets" class="btn btn-outline-secondary">
+                        <i class="fa fa-list me-1"></i> ดูรายการแจ้งทั้งหมด
+                    </a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- New Ticket Form -->
+    <template id="portal_new_ticket_form" name="New IT Ticket Form">
+        <t t-call="portal.portal_layout">
+            <div class="card mt-4 mb-4 shadow-sm border-0">
+                <div class="card-header text-white d-flex justify-content-between align-items-center"
+                     t-attf-style="background: #{'linear-gradient(135deg,#e74c3c,#c0392b)' if selected_ticket_type == 'incident' else 'linear-gradient(135deg,#3498db,#2980b9)'}">
+                    <h4 class="mb-0 font-weight-bold">
+                        <i t-attf-class="fa fa-#{'wrench' if selected_ticket_type == 'incident' else 'clipboard'} me-2"></i>
+                        <t t-if="selected_ticket_type == 'incident'">สร้างใบแจ้งซ่อมใหม่ (Incident)</t>
+                        <t t-else="">สร้างใบร้องขอบริการใหม่ (Service Request)</t>
+                    </h4>
+                    <a href="/it/ticket/select" class="btn btn-sm btn-light"><i class="fa fa-times"></i></a>
+                </div>
+                 <div class="card-body p-4">
+                    <form action="/it/ticket/submit" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <!-- ล็อค ticket_type เป็น hidden field ตามที่เลือกมาจากหน้าก่อน -->
+                        <input type="hidden" name="ticket_type" t-att-value="selected_ticket_type"/>
+                        
+                        <div class="row">
+                            <t t-if="selected_ticket_type == 'incident'">
+                                <!-- ===== ฟอร์มแจ้งซ่อม (Incident) ===== -->
+                                <div class="col-md-8">
+                                    <div class="form-group mb-4">
+                                        <label for="subject" class="form-label fw-bold">หัวข้อการแจ้งซ่อม / ปัญหาที่พบ <span class="text-danger">*</span></label>
+                                        <input type="text" name="subject" id="subject" class="form-control form-control-lg" placeholder="เช่น เครื่องเปิดไม่ติด, พิมพ์งานไม่ได้" required="1"/>
+                                    </div>
+
+                                    <!-- หมวดหมู่ปัญหา (แสดงเฉพาะ Incident) -->
+                                    <div class="form-group mb-4">
+                                        <label for="problem_category_id" class="form-label fw-bold">หมวดหมู่ปัญหา <span class="text-danger">*</span></label>
+                                        <select name="problem_category_id" id="problem_category_id" class="form-select form-control" required="1">
+                                            <option value="">-- เลือกหมวดหมู่ปัญหา --</option>
+                                            <t t-foreach="problem_categories" t-as="category">
+                                                <option t-att-value="category.id"><t t-esc="category.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group mb-4">
+                                        <label for="description_select" class="form-label fw-bold">รายละเอียดปัญหา <span class="text-danger">*</span></label>
+                                        <select name="description_select" id="description_select" class="form-select form-control" required="1" onchange="if(this.value=='other'){{document.getElementById('other_desc').style.display='block';}}else{{document.getElementById('other_desc').style.display='none';}}">
+                                            <option value="">-- กรุณาเลือกรายละเอียดปัญหา --</option>
+                                            <t t-foreach="grouped_issues" t-as="group">
+                                                <optgroup t-att-label="group['label']">
+                                                    <t t-foreach="group['details']" t-as="detail">
+                                                        <option t-att-value="detail.id"><t t-esc="detail.name"/></option>
+                                                    </t>
+                                                </optgroup>
+                                            </t>
+                                            <option value="other">อื่นๆ (ระบุเอง)</option>
+                                        </select>
+                                    </div>
+
+                                    <div id="other_desc" class="form-group mb-4" style="display: none;">
+                                        <label for="description_other" class="form-label fw-bold">ระบุรายละเอียดปัญหาอื่นๆ <span class="text-danger">*</span></label>
+                                        <textarea name="description_other" id="description_other" class="form-control" rows="4" placeholder="กรุณาอธิบายปัญหาที่เกิดขึ้นโดยละเอียด..."></textarea>
+                                    </div>
+
+                                    <div class="form-group mb-4">
+                                        <label for="attachment" class="form-label fw-bold">แนบรูปภาพหรือไฟล์ประกอบ (ถ้ามี)</label>
+                                        <div class="input-group">
+                                            <input type="file" name="attachment" id="attachment" class="form-control" multiple="1" accept="image/*,application/pdf"/>
+                                            <label class="input-group-text bg-light" for="attachment"><i class="fa fa-paperclip"></i></label>
+                                        </div>
+                                        <div class="form-text text-muted">เลือกได้หลายไฟล์พร้อมกัน (ภาพถ่ายจะช่วยให้แก้ไขได้เร็วขึ้น)</div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="card bg-light border-0 shadow-none">
+                                        <div class="card-body">
+                                            <h6 class="font-weight-bold mb-3 text-danger border-bottom pb-2">ข้อมูลเพิ่มเติม</h6>
+                                            <div class="form-group mb-3">
+                                                <label for="asset_id" class="form-label small fw-bold text-muted">อุปกรณ์ที่เกี่ยวข้อง</label>
+                                                <select name="asset_id" id="asset_id" class="form-select form-control form-control-sm">
+                                                    <option value="">-- ไม่ระบุอุปกรณ์ --</option>
+                                                    <t t-foreach="assets" t-as="asset">
+                                                        <option t-att-value="asset.id"><t t-esc="asset.name"/> (<t t-esc="asset.device_code"/>)</option>
+                                                    </t>
+                                                </select>
+                                            </div>
+                                            <div class="alert alert-danger py-2 small mt-3">
+                                                <i class="fa fa-info-circle me-1"></i> ประเภท: <strong>แจ้งเหตุขัดข้อง (Incident)</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </t>
+
+                            <t t-else="">
+                                <!-- ===== ฟอร์มร้องขอบริการ (Service Request) ===== -->
+                                <div class="col-md-10 offset-md-1">
+                                    <div class="form-group mb-4">
+                                        <label for="subject" class="form-label fw-bold">หัวข้อการขอบริการหรือร้องขอ <span class="text-danger">*</span></label>
+                                        <input type="text" name="subject" id="subject" class="form-control form-control-lg" placeholder="เช่น ขอติดตั้งโปรแกรม, ขอสิทธิ์เข้าถึง, ขอเพิ่มอุปกรณ์" required="1"/>
+                                    </div>
+
+                                    <div class="form-group mb-4">
+                                        <label for="description_other" class="form-label fw-bold">รายละเอียดการขอบริการ <span class="text-danger">*</span></label>
+                                        <textarea name="description_other" id="description_other" class="form-control" rows="5" placeholder="กรุณาอธิบายความต้องการหรือสิ่งที่ต้องการให้ดำเนินการโดยละเอียด..." required="1"></textarea>
+                                        <!-- ส่งค่า 'other' เพื่อให้ controller ใช้ description_other แทน description_select -->
+                                        <input type="hidden" name="description_select" value="other"/>
+                                    </div>
+
+                                    <div class="form-group mb-4">
+                                        <label for="attachment" class="form-label fw-bold">แนบรูปภาพหรือไฟล์ประกอบ (ถ้ามี)</label>
+                                        <div class="input-group">
+                                            <input type="file" name="attachment" id="attachment" class="form-control" multiple="1" accept="image/*,application/pdf"/>
+                                            <label class="input-group-text bg-light" for="attachment"><i class="fa fa-paperclip"></i></label>
+                                        </div>
+                                        <div class="form-text text-muted">เลือกได้หลายไฟล์พร้อมกัน</div>
+                                    </div>
+
+                                    <div class="alert alert-primary py-2 small">
+                                        <i class="fa fa-info-circle me-1"></i> ประเภท: <strong>แจ้งขอรับบริการ (Service Request)</strong>
+                                    </div>
+                                </div>
+                            </t>
+                        </div>
+
+                        <hr class="my-4"/>
+                        
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="/it/ticket/select" class="btn btn-lg btn-light px-4">ยกเลิก</a>
+                            <button type="submit" t-attf-class="btn btn-lg px-5 shadow-sm #{'btn-danger' if selected_ticket_type == 'incident' else 'btn-primary'}">
+                                <i t-attf-class="fa fa-#{'wrench' if selected_ticket_type == 'incident' else 'paper-plane'} me-2"></i>
+                                <t t-if="selected_ticket_type == 'incident'">ส่งใบแจ้งซ่อม</t>
+                                <t t-else="">ส่งคำร้องขอบริการ</t>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <script type="text/javascript">
+                document.getElementById('description_select').addEventListener('change', function() {
+                    const otherDiv = document.getElementById('other_desc');
+                    const otherInput = document.getElementById('description_other');
+                    if (this.value === 'other') {
+                        otherDiv.style.display = 'block';
+                        otherInput.setAttribute('required', '1');
+                    } else {
+                        otherDiv.style.display = 'none';
+                        otherInput.removeAttribute('required');
+                    }
+                });
+            </script>
+        </t>
+    </template>
+    <template id="portal_my_expenses" name="My IT Expenses">
+        <t t-call="portal.portal_layout">
+            <div class="mt-2 mb-3">
+                <a href="/It" class="btn btn-outline-primary btn-sm rounded-pill shadow-sm px-3">
+                    <i class="fa fa-chevron-left me-1"></i> กลับหน้าหลักไอที
+                </a>
+            </div>
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">สรุปค่าใช้จ่ายการซ่อมบำรุง</t>
+            </t>
+            <t t-if="not tickets" t-call="portal.portal_table">
+                <div class="alert alert-info mt-4 pt-4 pb-4 shadow-sm border-0 text-center">
+                    <i class="fa fa-info-circle fa-2x mb-2 text-primary"></i>
+                    <div>ไม่มีรายการค่าใช้จ่ายในขณะนี้</div>
+                </div>
+            </t>
+            <t t-if="tickets" t-call="portal.portal_table">
+                <thead>
+                    <tr class="active">
+                        <th>รายการแจ้งซ่อม</th>
+                        <th>วันที่สร้าง</th>
+                        <th>สถานะ</th>
+                        <th class="text-end">จำนวนเงิน</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <t t-foreach="tickets" t-as="ticket">
+                        <tr>
+                            <td>
+                                <a t-attf-href="/it/ticket/#{ticket.id}" class="font-weight-bold text-dark"><t t-esc="ticket.name"/></a>
+                                <div class="small text-muted"><t t-esc="ticket.problem_type"/></div>
+                            </td>
+                            <td><span t-field="ticket.create_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/></td>
+                            <td>
+                                <span t-if="ticket.state == 'solved'" class="badge bg-info text-white">รอตรวจรับ</span>
+                                <span t-if="ticket.state == 'closed'" class="badge bg-success text-white">สำเร็จ</span>
+                                <span t-else="" class="badge bg-secondary text-white"><t t-esc="ticket.state"/></span>
+                            </td>
+                            <td class="text-end">
+                                <span class="fw-bold text-danger">฿<t t-esc="'{:,.2f}'.format(ticket.repair_cost)"/></span>
+                            </td>
+                        </tr>
+                    </t>
+                </tbody>
+                <tfoot>
+                    <tr class="table-active">
+                        <td colspan="3" class="text-end fw-bold">ยอดรวมค่าใช้จ่ายทั้งสิ้น:</td>
+                        <td class="text-end fw-bold text-primary" style="font-size: 1.1rem;">
+                            ฿<t t-esc="'{:,.2f}'.format(sum(tickets.mapped('repair_cost')))"/>
+                        </td>
+                    </tr>
+                </tfoot>
+            </t>
+            <t t-if="pager" t-call="portal.pager"/>
+        </t>
+    </template>
+
+    <!-- Page : IT Ticket Detail (Restored) -->
+    <template id="portal_ticket_page" name="IT Ticket Details">
+        <t t-call="portal.portal_layout">
+            <div class="itsm_ticket_detail mt-4 mb-5">
+                <!-- Status Alerts -->
+                <div t-if="success" class="alert alert-success alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+                    <i class="fa fa-check-circle me-2"></i><strong>สำเร็จ!</strong> <t t-esc="success"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div t-if="error" class="alert alert-danger alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+                    <i class="fa fa-exclamation-triangle me-2"></i><strong>ผิดพลาด!</strong> <t t-esc="error"/>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-header bg-primary text-white p-3 d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 font-weight-bold"><i class="fa fa-ticket me-2"></i>เลขที่แจ้ง: <t t-esc="ticket.name"/></h5>
+                        <div class="d-flex gap-2 align-items-center">
+                             <span t-if="ticket.state == 'new'" class="badge bg-warning-light text-warning border">รอดำเนินการ</span>
+                             <span t-if="ticket.state == 'in_progress'" class="badge bg-warning text-dark">กำลังดำเนินการ</span>
+                             <span t-if="ticket.state == 'waiting_approval'" class="badge bg-info-light text-info border">รออนุมัติ</span>
+                             <span t-if="ticket.state == 'waiting_part'" class="badge bg-warning text-dark">รออะไหล่ / พักงาน</span>
+                             <span t-if="ticket.state == 'solved'" class="badge bg-info text-white">รอตรวจรับ</span>
+                             <span t-if="ticket.state == 'closed'" class="badge bg-success text-white">สำเร็จ</span>
+                             <span t-if="ticket.state == 'cancelled'" class="badge bg-secondary text-white">ยกเลิก</span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row">
+                            <div class="col-lg-8">
+                                <h6 class="font-weight-bold border-bottom pb-2 mb-3 text-primary">รายละเอียดการแจ้งซ่อม</h6>
+                                <div class="mb-4 bg-light p-3 rounded" style="min-height: 100px;">
+                                    <t t-if="ticket.description">
+                                        <div t-field="ticket.description"/>
+                                    </t>
+                                    <t t-else="">
+                                        <p class="text-muted italic">ไม่มีคำอธิบายเพิ่มเติม</p>
+                                    </t>
+                                </div>
+
+                                <t t-if="attachments">
+                                    <h6 class="font-weight-bold border-bottom pb-2 mb-3 mt-4 text-primary">ไฟล์แนบประกอบ (<t t-esc="len(attachments)"/>)</h6>
+                                    <div class="row g-2">
+                                        <t t-foreach="attachments" t-as="att">
+                                            <div class="col-md-4 col-sm-6">
+                                                <div class="border rounded p-2 d-flex align-items-center gap-2 bg-white">
+                                                    <i class="fa fa-file-o text-muted"></i>
+                                                    <a t-attf-href="/web/content/#{att.id}?download=true" class="text-dark small text-truncate d-block" t-att-title="att.name" style="max-width: 150px;">
+                                                        <t t-esc="att.name"/>
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </t>
+                                    </div>
+                                </t>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="card bg-light border-0">
+                                    <div class="card-body p-3">
+                                        <h6 class="font-weight-bold border-bottom pb-2 mb-3">ข้อมูลสรุป</h6>
+                                        <div class="small mb-3">
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">ประเภทตั๋ว:</span>
+                                                <span class="fw-bold">
+                                                    <t t-if="ticket.ticket_type == 'incident'">แจ้งเหตุขัดข้อง (Incident)</t>
+                                                    <t t-elif="ticket.ticket_type == 'request'">ร้องขอบริการ (Request)</t>
+                                                    <t t-else=""><t t-esc="ticket.ticket_type or '-'"/></t>
+                                                </span>
+                                            </div>
+                                            <div t-if="ticket.problem_category_id" class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">หมวดหมู่ปัญหา:</span>
+                                                <span class="fw-bold"><t t-esc="ticket.problem_category_id.name"/></span>
+                                            </div>
+                                            <div t-elif="ticket.problem_type and ticket.problem_type != 'other'" class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">ประเภทปัญหา:</span>
+                                                <span class="fw-bold"><t t-esc="ticket.problem_type"/></span>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">วันที่แจ้ง:</span>
+                                                <span class="fw-bold" t-field="ticket.create_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-1">
+                                                <span class="text-muted">เจ้าหน้าที่ไอที:</span>
+                                                <span class="fw-bold"><t t-esc="ticket.user_id.name or 'รอรันงาน'"/></span>
+                                            </div>
+                                            <hr/>
+                                            <div class="d-flex justify-content-between">
+                                                <span class="text-muted">ค่าใช้จ่ายประมาณการ:</span>
+                                                <span class="fw-bold text-danger" style="font-size: 1.1rem;">฿<t t-esc="'{:,.2f}'.format(ticket.repair_cost)"/></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- === MANAGEMENT PANEL (Staff & Requester Actions) === -->
+                        <t t-set="is_it_staff" t-value="request.env.user.has_group('itsm_core.group_itsm_user') or request.env.user.has_group('itsm_core.group_itsm_manager')"/>
+                        <t t-set="is_requester" t-value="ticket.partner_id.id == request.env.user.partner_id.id"/>
+
+                        <div class="it-management-panel-wrapper mt-4 pt-4 border-top">
+                            <div class="card it-management-panel border-0 shadow-lg rounded-20 mb-4 overflow-hidden">
+                                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center p-3">
+                                    <h5 class="mb-0 fw-bold"><i class="fa fa-cogs me-2"></i>การดำเนินการแจ้งซ่อม</h5>
+                                    <div t-if="ticket.sla_status" class="small">
+                                        SLA: <span t-att-class="'badge ' + ('bg-success' if ticket.sla_status == 'on_time' else 'bg-warning' if ticket.sla_status == 'warning' else 'bg-danger')"><t t-esc="ticket.sla_status.upper()"/></span>
+                                    </div>
+                                </div>
+                                <div class="card-body p-4 bg-light">
+                                    
+                                    <!-- [STAFF ONLY] Step 1: Start Task -->
+                                    <div t-if="is_it_staff and ticket.state == 'new'" class="text-center py-4 bg-white rounded shadow-sm border mb-3">
+                                        <i class="fa fa-play-circle fa-4x text-primary mb-3"></i>
+                                        <h4 class="fw-bold">เริ่มรับเคส/ดำเนินการ</h4>
+                                        <p class="text-muted">กรุณากดปุ่มเพื่อยืนยันการรับเรื่อง ระบบจะบันทึกเวลาเริ่มดำเนินการอัตโนมัติ</p>
+                                        <form t-attf-action="/it/ticket/#{ticket.id}/action" method="post" class="mt-3">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="action" value="start"/>
+                                            <button type="submit" class="btn btn-primary btn-lg px-5 shadow rounded-pill"><i class="fa fa-check-circle me-1"></i> ยืนยันรับเรื่อง / เริ่มงาน</button>
+                                        </form>
+                                    </div>
+
+                                    <!-- [STAFF ONLY] Step 2: In Progress / Solve Form -->
+                                    <div t-if="is_it_staff and ticket.state == 'in_progress'" class="bg-white rounded p-4 shadow-sm border">
+                                        <h5 class="fw-bold text-primary mb-4 border-bottom pb-2"><i class="fa fa-wrench me-2"></i>บันทึกการแก้ไขและอะไหล่</h5>
+                                        <form t-attf-action="/it/ticket/#{ticket.id}/action" method="post" id="solve-form">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <input type="hidden" name="action" value="solve"/>
+                                            <div class="row">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="small fw-bold mb-1">รายละเอียดการแก้ไข <span class="text-danger">*</span></label>
+                                                    <textarea name="repair_details" rows="4" class="form-control" required="1" placeholder="ระบุการตรวจสอบและวิธีการแก้ไข..."><t t-esc="ticket.repair_details"/></textarea>
+                                                </div>
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="small fw-bold mb-1">สาเหตุเกิดจาก <span class="text-danger">*</span></label>
+                                                    <textarea name="root_cause_details" rows="4" class="form-control" required="1" placeholder="ระบุสาเหตุที่เกิดขึ้น..."><t t-esc="ticket.root_cause_details"/></textarea>
+                                                </div>
+                                            </div>
+
+                                            <div class="mb-4">
+                                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                                    <h6 class="fw-bold mb-0 text-dark"><i class="fa fa-cube me-2 text-muted"></i>รายการอะไหล่ที่นำออกใช้</h6>
+                                                    <button type="button" class="btn btn-sm btn-outline-primary" id="add-spare-btn"><i class="fa fa-plus me-1"></i> เพิ่มรายการอะไหล่</button>
+                                                </div>
+                                                <div class="table-responsive border rounded bg-white">
+                                                    <table class="table table-sm mb-0">
+                                                        <thead class="table-light">
+                                                            <tr>
+                                                                <th width="45%">อะไหล่/ชิ้นส่วน</th>
+                                                                <th width="20%">จำนวน</th>
+                                                                <th width="25%">ราคาหน่วยละ</th>
+                                                                <th width="10%" class="text-center">#</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody id="spare-table-body">
+                                                            <!-- JS Dynamic Rows -->
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+
+                                            <div class="row align-items-end">
+                                                <div class="col-md-6 mb-3">
+                                                    <label class="small fw-bold mb-1">ค่าบริการ/ค่าซ่อมอื่นๆ (ถ้ามี)</label>
+                                                    <div class="input-group">
+                                                        <span class="input-group-text">฿</span>
+                                                        <input type="number" step="0.01" name="other_repair_cost" class="form-control" t-att-value="ticket.other_repair_cost or 0"/>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6 mb-3 text-end">
+                                                    <button type="button" class="btn btn-outline-danger me-2" data-bs-toggle="modal" data-bs-target="#cancelModal"><i class="fa fa-times me-1"></i> ยกเลิกงาน</button>
+                                                    <button type="submit" class="btn btn-success btn-lg px-4 shadow-sm"><i class="fa fa-check-circle me-1"></i> แก้ไขเสร็จสิ้น / ปิดงาน</button>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+
+                                    <!-- Step 3: Solved (Requester Confirmation) -->
+                                    <div t-if="ticket.state == 'solved'" class="alert alert-warning mt-1 border-0 shadow-sm rounded p-3">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="timeline-badge border border-warning text-warning bg-white me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 50%;"><i class="fa fa-info-circle fa-lg"></i></div>
+                                            <div>
+                                                <div class="fw-bold h5 mb-0 text-dark">เจ้าหน้าที่แก้ไขปัญหาแล้ว - รอยืนยันปิดงาน</div>
+                                            </div>
+                                        </div>
+                                        <div class="ms-5">
+                                            <t t-if="is_requester">
+                                                <p class="mb-3 text-dark small">
+                                                    งานนี้ทีมดูแลดำเนินการแก้ไขให้แล้วเสร็จเมื่อ <span t-field="ticket.solved_date"/><br/>
+                                                    กรุณาตรวจสอบความเรียบร้อย และ <b>กดยืนยันปิดงานพร้อมให้คะแนนความพึงพอใจ</b> ด้านล่างนี้:
+                                                </p>
+                                                
+                                                <form t-attf-action="/it/ticket/#{ticket.id}/rate" method="post" class="bg-white p-3 rounded shadow-sm">
+                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                    <h6 class="fw-bold mb-3"><i class="fa fa-star text-warning me-1"></i> ให้คะแนนความพึงพอใจ</h6>
+                                                    <div class="mb-3 rating-stars small">
+                                                        <div class="form-check form-check-inline">
+                                                            <input class="form-check-input" type="radio" name="rating" id="r5" value="5" required="1"/><label class="form-check-label text-dark" for="r5">⭐⭐⭐⭐⭐ (5)</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline mt-1 mt-md-0">
+                                                            <input class="form-check-input" type="radio" name="rating" id="r4" value="4"/><label class="form-check-label text-dark" for="r4">⭐⭐⭐⭐ (4)</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline mt-1 mt-md-0">
+                                                            <input class="form-check-input" type="radio" name="rating" id="r3" value="3"/><label class="form-check-label text-dark" for="r3">⭐⭐⭐ (3)</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline mt-1 mt-xl-0">
+                                                            <input class="form-check-input" type="radio" name="rating" id="r2" value="2"/><label class="form-check-label text-dark" for="r2">⭐⭐ (2)</label>
+                                                        </div>
+                                                        <div class="form-check form-check-inline mt-1 mt-xl-0">
+                                                            <input class="form-check-input" type="radio" name="rating" id="r1" value="1"/><label class="form-check-label text-dark" for="r1">⭐ (1)</label>
+                                                        </div>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <textarea name="rating_comment" class="form-control form-control-sm" rows="2" placeholder="ข้อเสนอแนะเพิ่มเติม..."></textarea>
+                                                    </div>
+                                                    <button type="submit" class="btn btn-success"><i class="fa fa-check-circle me-1"></i> ยืนยันปิดงาน</button>
+                                                </form>
+                                            </t>
+                                            <t t-else="">
+                                                <div class="p-3 bg-white-50 rounded border border-warning">
+                                                    <p class="mb-0 text-dark">
+                                                        <i class="fa fa-clock-o me-2"></i> 
+                                                        ส่งมอบงานเรียบร้อยแล้วเมื่อ <span t-field="ticket.solved_date"/><br/>
+                                                        <strong>สถานะ:</strong> อยู่ระหว่างรอผู้แจ้ง (<t t-esc="ticket.partner_id.name"/>) ตรวจสอบความถูกต้องและยืนยันปิดงาน
+                                                    </p>
+                                                </div>
+                                            </t>
+                                        </div>
+                                    </div>
+
+                                    <!-- Step 4: Closed -->
+                                    <div t-if="ticket.state == 'closed'" class="alert alert-success mt-1 border-0 shadow-sm rounded d-flex align-items-center p-3">
+                                        <div class="timeline-badge bg-success text-white me-3 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; border-radius: 50%;"><i class="fa fa-check fa-lg"></i></div>
+                                        <div>
+                                            <div class="fw-bold h5 mb-1 text-dark">ปิดงานสมบูรณ์</div>
+                                            <p class="mb-0 text-muted small">งานถูกแก้ไขเรียบร้อยเมื่อ <span t-field="ticket.solved_date"/> <br/>ขอบคุณที่ใช้บริการและไว้วางใจทีมไอทีครับ</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cancel Modal -->
+                        <div class="modal fade" id="cancelModal" tabindex="-1">
+                            <div class="modal-dialog">
+                                <form t-attf-action="/it/ticket/#{ticket.id}/action" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <input type="hidden" name="action" value="cancel"/>
+                                    <div class="modal-content">
+                                        <div class="modal-header bg-danger text-white">
+                                            <h5 class="modal-title">ยืนยันการยกเลิกงาน</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body p-4">
+                                            <p>คุณแน่ใจหรือไม่ว่าต้องการยกเลิกใบแจ้งซ่อมนี้?</p>
+                                            <label class="small fw-bold mb-2">ระบุเหตุผลในการยกเลิก</label>
+                                            <textarea name="note" class="form-control" rows="3" required="1" placeholder="ยกเลิกเนื่องจาก..."></textarea>
+                                        </div>
+                                        <div class="modal-footer border-0">
+                                            <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">ปิด</button>
+                                            <button type="submit" class="btn btn-danger px-4">ยืนยันยกเลิก</button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Template สำหรับ JS -->
+                        <div id="spare-selection-template" style="display: none;">
+                            <select name="spare_ids[]" class="form-select form-select-sm" required="1">
+                                <option value="">-- เลือกอะไหล่ --</option>
+                                <t t-foreach="available_spares" t-as="spare">
+                                    <option t-att-value="spare.id" t-att-data-price="spare.unit_price">
+                                        <t t-esc="spare.name"/> (คงเหลือ: <t t-esc="spare.qty_available"/>)
+                                    </option>
+                                </t>
+                            </select>
+                        </div>
+
+                        <script type="text/javascript">
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const addBtn = document.getElementById('add-spare-btn');
+                                const body = document.getElementById('spare-table-body');
+                                const tpl = document.getElementById('spare-selection-template');
+                                
+                                if (addBtn) {
+                                    addBtn.addEventListener('click', function() {
+                                        const row = document.createElement('tr');
+                                        row.innerHTML = `
+                                            <td class="p-2">${tpl.innerHTML}</td>
+                                            <td class="p-2"><input type="number" name="spare_qtys[]" min="0.1" value="1" step="any" class="form-control form-control-sm" required="1"/></td>
+                                            <td class="text-end pt-3 pe-3"><span class="price-span small text-muted">-</span></td>
+                                            <td class="text-center pt-2">
+                                                <button type="button" class="btn btn-link btn-sm text-danger remove-row"><i class="fa fa-trash"></i></button>
+                                            </td>
+                                        `;
+                                        body.appendChild(row);
+                                        const sel = row.querySelector('select');
+                                        sel.addEventListener('change', function() {
+                                            const price = this.options[this.selectedIndex].getAttribute('data-price');
+                                            row.querySelector('.price-span').innerText = price ? '฿' + parseFloat(price).toLocaleString() : '-';
+                                        });
+                                        row.querySelector('.remove-row').addEventListener('click', () => row.remove());
+                                    });
+                                }
+                            });
+                        </script>
+                    <div class="card-footer bg-white border-top-1 p-3 d-flex justify-content-between align-items-center">
+                        <a href="/it/tickets" class="btn btn-outline-secondary">
+                            <i class="fa fa-chevron-left me-1"></i> กลับไปหน้ารายการ
+                        </a>
+                    </div>
+                </div>
+            </div>
+                </div>
+        </t>
+    </template>
+
+    <template id="portal_my_home_menu_kb" name="Portal layout : knowledge menu entries" inherit_id="portal.portal_breadcrumbs" priority="40">
+        <xpath expr="//ol[hasclass('o_portal_submenu')]" position="inside">
+            <li t-if="page_name == 'knowledge'" t-attf-class="breadcrumb-item #{'active ' if not article else ''}">
+                <a t-if="article" href="/it/knowledge">ศูนย์ความรู้ (FAQ)</a>
+                <t t-else="">ศูนย์ความรู้ (FAQ)</t>
+            </li>
+            <li t-if="page_name == 'knowledge' and article" class="breadcrumb-item active">
+                <t t-esc="article.name"/>
+            </li>
+        </xpath>
+    </template>
+
+    <!-- Knowledge Base List Page -->
+    <template id="portal_knowledge_list" name="Knowledge Base">
+        <t t-call="portal.portal_layout">
+            <div class="mt-2 mb-3">
+                <a href="/It" class="btn btn-outline-primary btn-sm rounded-pill shadow-sm px-3">
+                    <i class="fa fa-chevron-left me-1"></i> กลับหน้าหลักไอที
+                </a>
+            </div>
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">ศูนย์ความรู้ &amp; FAQ</t>
+            </t>
+            
+            <div class="kb_portal mt-4 mb-5">
+                <!-- Search & Filters -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <form t-attf-action="/it/knowledge" method="get" class="d-flex gap-2">
+                            <div class="input-group shadow-sm">
+                                <span class="input-group-text bg-white border-end-0"><i class="fa fa-search text-muted"></i></span>
+                                <input type="text" name="search" t-att-value="search" class="form-control border-start-0" placeholder="พิมพ์สิ่งที่คุณต้องการค้นหา..."/>
+                                <button type="submit" class="btn btn-primary px-4">ค้นหา</button>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="col-md-4 mt-3 mt-md-0">
+                        <div class="dropdown shadow-sm float-end w-100">
+                            <button class="btn btn-white border dropdown-toggle w-100 d-flex justify-content-between align-items-center" type="button" id="kbCategory" data-bs-toggle="dropdown" aria-expanded="false">
+                                <t t-if="not category">ทุกหมวดหมู่</t>
+                                <t t-else=""><t t-esc="dict(request.env['itsm.knowledge.base']._fields['category'].selection).get(category)"/></t>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end w-100" aria-labelledby="kbCategory">
+                                <li><a class="dropdown-item" href="/it/knowledge">ทุกหมวดหมู่</a></li>
+                                <t t-foreach="request.env['itsm.knowledge.base']._fields['category'].selection" t-as="cat">
+                                    <li><a class="dropdown-item" t-attf-href="/it/knowledge?category=#{cat[0]}"><t t-esc="cat[1]"/></a></li>
+                                </t>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div t-if="not articles" class="text-center py-5 bg-white rounded shadow-sm">
+                    <i class="fa fa-book fa-4x text-muted mb-3"></i>
+                    <h4>ไม่พบบทความที่คุณกำลังมองหา</h4>
+                    <p class="text-muted">กรุณาลองเปลี่ยนระดับคำที่ค้นหา หรือติดต่อเจ้าหน้าที่ผ่านฟอร์ม <a href="/it/ticket/new">แจ้งซ่อมใหม่</a></p>
+                </div>
+
+                <div t-if="articles" class="row g-4">
+                    <t t-foreach="articles" t-as="art">
+                        <div class="col-md-6 col-lg-4">
+                            <div class="card h-100 border-0 shadow-sm transition-hover border-start-4" style="border-left-color: #3b82f6 !important;">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start mb-2">
+                                        <span class="badge rounded-pill bg-primary-light text-primary small">
+                                            <t t-esc="dict(art._fields['category'].selection).get(art.category)"/>
+                                        </span>
+                                    </div>
+                                    <h5 class="card-title font-weight-bold mb-2">
+                                        <a t-attf-href="/it/knowledge/#{art.id}" class="text-dark text-decoration-none hover-blue"><t t-esc="art.name"/></a>
+                                    </h5>
+                                    <div class="card-text text-muted small mb-3 line-clamp-2">
+                                        <t t-esc="tools.html2plaintext(art.content)[:150]"/>...
+                                    </div>
+                                    <div class="d-flex justify-content-end align-items-center mt-auto border-top pt-2">
+                                        <a t-attf-href="/it/knowledge/#{art.id}" class="btn btn-sm btn-link p-0 fw-bold">อ่านรายละเอียด <i class="fa fa-chevron-right ms-1"></i></a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                
+                <div class="mt-4" t-if="pager">
+                    <t t-call="portal.pager"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Knowledge Base Detail Page -->
+    <template id="portal_knowledge_detail" name="Knowledge Base Detail">
+        <t t-call="portal.portal_layout">
+            <div class="kb_detail mt-4 mb-5">
+                <div class="card shadow-sm border-0 rounded-lg">
+                    <div class="card-header bg-white p-4 border-bottom">
+                        <div class="d-flex gap-2 mb-2">
+                            <a href="/it/knowledge" class="btn btn-sm btn-outline-secondary px-3"><i class="fa fa-chevron-left me-1"></i> กลับ</a>
+                            <span class="badge rounded-pill bg-info-light text-info px-3 d-flex align-items-center shadow-none">
+                                <t t-esc="dict(article._fields['category'].selection).get(article.category)"/>
+                            </span>
+                        </div>
+                        <h2 class="font-weight-bold text-dark mb-0 mt-3"><t t-esc="article.name"/></h2>
+                                        <div class="text-muted small mt-2 d-flex align-items-center gap-3">
+                            <span><i class="fa fa-calendar-o me-1"></i> อัปเดตล่าสุด: <span t-field="article.write_date" t-options='{"widget": "date"}'/></span>
+                        </div>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+
+                        <!-- Content Header -->
+                        <div class="kb-content mb-4" style="line-height: 1.8; font-size: 1.1rem; color: #334155;">
+                            <div t-field="article.content"/>
+                        </div>
+
+                        <!-- Attachments Section -->
+                        <t t-if="article.attachment_ids">
+                            <div class="mt-5 pt-4 border-top">
+                                <h6 class="font-weight-bold mb-3"><i class="fa fa-paperclip me-2"></i>เอกสารแนบที่เกี่ยวข้อง</h6>
+                                <div class="row g-2">
+                                    <t t-foreach="article.attachment_ids" t-as="att">
+                                        <div class="col-md-6 col-lg-4">
+                                            <a t-attf-href="/web/content/#{att.id}?download=true" class="text-decoration-none">
+                                                <div class="p-3 border rounded bg-light d-flex align-items-center transition-hover">
+                                                    <div class="btn btn-primary rounded-circle p-2 me-3" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                                                        <i class="fa fa-download"></i>
+                                                    </div>
+                                                    <div class="overflow-hidden">
+                                                        <div class="text-dark fw-bold text-truncate small" t-att-title="att.name"><t t-esc="att.name"/></div>
+                                                        <div class="text-muted smaller"><t t-esc="'{:.1f}'.format(att.file_size / 1024)"/> KB</div>
+                                                    </div>
+                                                </div>
+                                            </a>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                    <div class="card-footer bg-light p-4 text-center">
+                        <div class="fw-bold mb-2">บทความนี้มีประโยชน์กับคุณหรือไม่?</div>
+                        <div class="d-flex justify-content-center gap-2">
+                            <button class="btn btn-outline-success shadow-none px-4"><i class="fa fa-thumbs-o-up me-2"></i>มีประโยชน์</button>
+                            <button class="btn btn-outline-danger shadow-none px-4"><i class="fa fa-thumbs-o-down me-2"></i>ไม่ค่อยช่วยเท่าไหร่</button>
+                        </div>
+                        <div class="mt-4 pt-3 border-top">
+                            <p class="text-muted small mb-0">หากยังไม่พบคำตอบที่คุณต้องการ...</p>
+                            <a href="/it/ticket/new" class="btn btn-primary mt-2 shadow-sm"><i class="fa fa-plus-circle me-1"></i> แจ้งปัญหาให้เจ้าหน้าที่ตรวจสอบ</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- =========================================================================
+         Page : IT Repair Statistics (กู้คืนหน้าที่หายไป)
+         ========================================================================= -->
+    <template id="portal_statistics_page" name="IT Repair Statistics">
+        <t t-call="portal.portal_layout">
+            <div class="mt-2 mb-3">
+                <a href="/It" class="btn btn-outline-primary btn-sm rounded-pill shadow-sm px-3">
+                    <i class="fa fa-chevron-left me-1"></i> กลับหน้าหลักไอที
+                </a>
+            </div>
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">สถิติการซ่อมบำรุง</t>
+            </t>
+
+            <div class="it_statistics mt-4 mb-5">
+                <div class="row g-4 mb-4">
+                    <!-- กราฟรายเดือน -->
+                    <div class="col-md-7">
+                        <div class="card h-100 shadow-sm border-0">
+                            <div class="card-header bg-white font-weight-bold">
+                                <i class="fa fa-line-chart me-2 text-primary"></i> จำนวนการแจ้งซ่อมย้อนหลัง (รายเดือน)
+                            </div>
+                            <div class="card-body">
+                                <canvas id="monthlyChart" style="max-height: 300px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- กราฟแยกประเภท -->
+                    <div class="col-md-5">
+                        <div class="card h-100 shadow-sm border-0">
+                            <div class="card-header bg-white font-weight-bold">
+                                <i class="fa fa-pie-chart me-2 text-info"></i> สัดส่วนประเภทปัญหา
+                            </div>
+                            <div class="card-body">
+                                <canvas id="typeChart" style="max-height: 300px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- NEW: เปรียบเทียบสาขา (Branch Comparison) -->
+                <div t-if="is_manager and branch_comparison" class="row mb-5 mt-4">
+                    <div class="col-12">
+                        <div class="card shadow-sm border-0 overflow-hidden">
+                            <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0 font-weight-bold"><i class="fa fa-bar-chart me-2"></i> ข้อมูลสรุปเปรียบเทียบสาขา / บริษัท (Branch Comparison)</h5>
+                                <span class="badge bg-primary px-3">ปีปัจจุบัน</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0 align-middle">
+                                        <thead class="table-light">
+                                            <tr class="text-uppercase small fw-bold">
+                                                <th class="ps-4">ชื่อสาขา / บริษัท</th>
+                                                <th class="text-center">แจ้งซ่อม (งาน)</th>
+                                                <th class="text-center text-success">เสร็จสิ้น</th>
+                                                <th class="text-center text-muted">จำนวนทรัพย์สิน</th>
+                                                <th class="text-center">ความพึงพอใจ</th>
+                                                <th class="text-center">อัตราสำเร็จ (%)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <t t-foreach="branch_comparison" t-as="b">
+                                                <tr>
+                                                    <td class="ps-4 py-3 fw-bold"><t t-esc="b['name']"/></td>
+                                                    <td class="text-center font-weight-bold fs-5"><t t-esc="b['tickets']"/></td>
+                                                    <td class="text-center text-success fw-bold fs-5"><t t-esc="b['solved']"/></td>
+                                                    <td class="text-center text-muted"><t t-esc="b['assets']"/></td>
+                                                    <td class="text-center">
+                                                        <span t-if="b['satisfaction'] > 0" class="badge bg-warning-light text-warning px-3 py-2 border">
+                                                            <i class="fa fa-star me-1"></i><t t-esc="'{:.1f}'.format(b['satisfaction'])"/>
+                                                        </span>
+                                                        <span t-else="" class="text-muted small">- ยังไม่ประเมิน -</span>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <t t-set="success_rate" t-value="(b['solved'] / b['tickets'] * 100) if b['tickets'] > 0 else 0"/>
+                                                        <div class="d-flex align-items-center justify-content-center gap-2 px-3">
+                                                            <div class="progress w-100" style="height: 8px; border-radius: 4px;">
+                                                                <div class="progress-bar bg-success" role="progressbar" t-attf-style="width: #{success_rate}%" t-att-aria-valuenow="success_rate" aria-valuemin="0" aria-valuemax="100"></div>
+                                                            </div>
+                                                            <span class="small fw-bold min-w-40"><t t-esc="'{:.0f}'.format(success_rate)"/>%</span>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            </t>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ตารางข้อมูลดิบ (Latest 100) -->
+                <div class="card shadow-sm border-0 mt-4">
+                    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 font-weight-bold">ข้อมูลการซ่อมล่าสุด (100 รายการ)</h5>
+                        <button class="btn btn-sm btn-outline-success" onclick="window.location.href='/it/tickets/export/excel'">
+                            <i class="fa fa-file-excel-o me-1"></i> ส่งออก Excel ทั้งหมด
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0 small">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>วันที่แจ้ง</th>
+                                        <th>หัวข้อ / เลขที่แจ้ง</th>
+                                        <th>ประเภทปัญหา</th>
+                                        <th>ผู้แจ้ง</th>
+                                        <th>ค่าซ่อมบำรุง</th>
+                                        <th>สถานะ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="tickets" t-as="t">
+                                        <tr>
+                                            <td class="text-muted"><span t-field="t.create_date" t-options='{"widget": "date", "format": "dd/MM/yyyy"}'/></td>
+                                            <td><a t-attf-href="/it/ticket/#{t.id}" class="fw-bold"><t t-esc="t.name"/></a></td>
+                                            <td>
+                                                <t t-if="t.problem_category_id"><t t-esc="t.problem_category_id.name"/></t>
+                                                <t t-elif="t.ticket_type == 'request'">ร้องขอบริการ</t>
+                                                <t t-else=""><t t-esc="t.problem_type or 'อื่นๆ'"/></t>
+                                            </td>
+                                            <td><t t-esc="t.partner_id.name"/></td>
+                                            <td class="fw-bold text-danger">฿<t t-esc="'{:,.2f}'.format(t.repair_cost)"/></td>
+                                            <td>
+                                                <span t-if="t.state == 'new'" class="badge bg-warning-light text-warning border">รอดำเนินการ</span>
+                                                <span t-if="t.state == 'in_progress'" class="badge bg-warning text-dark">กำลังดำเนินการ</span>
+                                                <span t-if="t.state == 'waiting_approval'" class="badge bg-info-light text-info border">รออนุมัติ</span>
+                                                <span t-if="t.state == 'waiting_part'" class="badge bg-warning text-dark">รออะไหล่ / พักงาน</span>
+                                                <span t-if="t.state == 'solved'" class="badge bg-info text-white">รอตรวจรับ</span>
+                                                <span t-if="t.state == 'closed'" class="badge bg-success text-white">สำเร็จ</span>
+                                                <span t-if="t.state == 'cancelled'" class="badge bg-secondary text-white">ยกเลิก</span>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scripts สำหรับ Chart.js -->
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script type="text/javascript">
+                document.addEventListener('DOMContentLoaded', function() {
+                    // กราฟรายเดือน
+                    const ctxMonthly = document.getElementById('monthlyChart').getContext('2d');
+                    new Chart(ctxMonthly, {
+                        type: 'line',
+                        data: {
+                            labels: <t t-esc="months_json or '[]'"/>,
+                            datasets: [{
+                                label: 'จำนวนเคส',
+                                data: <t t-esc="monthly_counts_json or '[]'"/>,
+                                borderColor: '#3b82f6',
+                                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                fill: true,
+                                tension: 0.4
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+
+                    // กราฟแยกประเภท
+                    const ctxType = document.getElementById('typeChart').getContext('2d');
+                    new Chart(ctxType, {
+                        type: 'doughnut',
+                        data: {
+                            labels: <t t-esc="types_json or '[]'"/>,
+                            datasets: [{
+                                data: <t t-esc="type_counts_json or '[]'"/>,
+                                backgroundColor: ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#64748b']
+                            }]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false }
+                    });
+                });
+            </script>
+        </t>
+    </template>
+
+    <!-- =========================================================================
+         Page : IT User Access List (Admin Only) - กู้คืนหน้าที่หายไป
+         ========================================================================= -->
+    <template id="portal_user_access_list" name="User IT Permissions Manager">
+        <t t-call="portal.portal_layout">
+            <t t-set="breadcrumbs_searchbar" t-value="True"/>
+            <t t-call="portal.portal_searchbar">
+                <t t-set="title">จัดการสิทธิ์ผู้ใช้งาน (Admin Only)</t>
+            </t>
+
+            <div class="mt-4 mb-5">
+                <div class="d-flex justify-content-between align-items-center mb-4 gap-2 flex-wrap">
+                    <div class="d-flex gap-2">
+                        <a href="/it/user-access/new" class="btn btn-primary shadow-sm"><i class="fa fa-plus me-1"></i> กำหนดสิทธิ์รายบุคคล</a>
+                        <a href="/it/create-user" class="btn btn-outline-info shadow-sm"><i class="fa fa-user-plus me-1"></i> สร้างพนักงานใหม่</a>
+                    </div>
+                    
+                    <form t-attf-action="/it/user-access" method="get" class="d-flex align-items-center gap-2">
+                        <input type="text" name="search" t-att-value="search" class="form-control form-control-sm" placeholder="ค้นหาชื่อพนักงาน..." style="width: 250px;"/>
+                        <button type="submit" class="btn btn-sm btn-dark">ค้นหา</button>
+                    </form>
+                </div>
+
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>พนักงาน</th>
+                                        <th>สถานะสิทธิ์</th>
+                                        <th>สิทธิ์ที่มีปัจจุบัน</th>
+                                        <th>Hardware อนุมัติ</th>
+                                        <th class="text-end">ดำเนินการ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="access_records" t-as="rec">
+                                        <tr>
+                                            <td>
+                                                <div class="fw-bold"><t t-esc="rec.user_id.name"/></div>
+                                                <div class="small text-muted"><t t-esc="rec.company_id.name"/></div>
+                                            </td>
+                                            <td>
+                                                <span t-attf-class="badge rounded-pill #{'bg-success' if rec.status == 'granted' else 'bg-warning' if rec.status == 'pending' else 'bg-danger'}">
+                                                    <t t-esc="dict(rec._fields['status'].selection).get(rec.status)"/>
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="d-flex flex-wrap gap-1">
+                                                    <t t-foreach="rec.access_line_ids" t-as="line">
+                                                        <span class="badge bg-light text-dark border small" t-att-title="line.note"><t t-esc="line.access_type_id.name"/></span>
+                                                    </t>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <t t-if="rec.asset_id">
+                                                    <span class="small fw-bold text-primary"><i class="fa fa-laptop"></i> <t t-esc="rec.asset_id.device_code"/></span>
+                                                </t>
+                                                <t t-else="">-</t>
+                                            </td>
+                                            <td class="text-end">
+                                                <a t-attf-href="/it/user-access/#{rec.id}" class="btn btn-sm btn-outline-primary me-1">
+                                                    <i class="fa fa-edit me-1"></i> จัดการสิทธิ์
+                                                </a>
+                                                <form t-attf-action="/it/user-access/#{rec.id}/delete" method="post" class="d-inline" onsubmit="return confirm('ยืนยันการลบรายการสิทธิ์นี้หรือไม่? การลบจะทำให้ข้อมูลหายไปอย่างถาวร');">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                        <i class="fa fa-trash me-1"></i> ลบสิทธิ์
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Detail/Edit Page -->
+    <template id="portal_user_access_detail" name="User Permission Detail">
+        <t t-call="portal.portal_layout">
+            <div class="card mt-4 mb-5 shadow-sm border-0">
+                <div class="card-header bg-white p-3 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 font-weight-bold"><i class="fa fa-id-card me-2 text-primary"></i>รายละเอียดสิทธิ์: <t t-esc="access.user_id.name"/></h5>
+                    <div>
+                        <a href="/it/user-access" class="btn btn-sm btn-light">กลับไปรายการ</a>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <t t-call="itsm_core.portal_user_access_form_content"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- New Form Page -->
+    <template id="portal_user_access_form" name="New User Permission">
+        <t t-call="portal.portal_layout">
+             <div class="card mt-4 mb-5 shadow-sm border-0">
+                <div class="card-header bg-white p-3">
+                    <h5 class="mb-0 font-weight-bold"><i class="fa fa-plus-circle me-2 text-success"></i>กำหนดสิทธิ์ไอที (พนักงานใหม่/เพิ่มสิทธิ์)</h5>
+                </div>
+                <div class="card-body p-4">
+                    <t t-call="itsm_core.portal_user_access_form_content"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Shared Form Content -->
+    <template id="portal_user_access_form_content">
+        <form action="/it/user-access/save" method="post">
+            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+            <input t-if="access" type="hidden" name="access_id" t-att-value="access.id"/>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold mb-1">เลือกผู้ใช้ (User Account) <span class="text-danger">*</span></label>
+                    <select name="user_id" class="form-select form-control" required="1">
+                        <option value="">-- กรุณาเลือกพนักงาน --</option>
+                        <t t-foreach="users" t-as="u">
+                            <option t-att-value="u.id" t-att-selected="access and access.user_id.id == u.id"><t t-esc="u.name"/></option>
+                        </t>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="fw-bold mb-1">บริษัท/สังกัด <span class="text-danger">*</span></label>
+                    <select name="company_id" class="form-select form-control" required="1">
+                        <t t-foreach="companies" t-as="c">
+                            <option t-att-value="c.id" t-att-selected="access and access.company_id.id == c.id"><t t-esc="c.name"/></option>
+                        </t>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="fw-bold mb-1">สถานะสิทธิ์</label>
+                    <select name="status" class="form-select form-control">
+                        <option value="pending" t-att-selected="access and access.status == 'pending'">รออนุมัติ</option>
+                        <option value="granted" t-att-selected="not access or access.status == 'granted'">อนุมัติใช้งาน (Active)</option>
+                        <option value="revoked" t-att-selected="access and access.status == 'revoked'">ยกเลิกสิทธิ์</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="fw-bold mb-1">วันที่เริ่มมีผล</label>
+                    <input type="date" name="granted_date" class="form-control" t-att-value="access.granted_date if access and access.granted_date else ''"/>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="fw-bold mb-1">วันที่หมดอายุ (ถ้ามี)</label>
+                    <input type="date" name="expiry_date" class="form-control" t-att-value="access.expiry_date if access and access.expiry_date else ''"/>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="fw-bold mb-1 text-primary"><i class="fa fa-laptop me-1"></i> อุปกรณ์ที่เกี่ยวข้อง / Hardware</label>
+                    <select name="asset_id" class="form-select form-control">
+                        <option value="">-- ไม่ระบุ (Non-Hardware specific) --</option>
+                        <t t-foreach="all_it_assets" t-as="asset">
+                            <option t-att-value="asset.id" t-att-selected="access and access.asset_id.id == asset.id">
+                                <t t-esc="asset.name"/> <t t-if="asset.device_code">(<t t-esc="asset.device_code"/>)</t>
+                            </option>
+                        </t>
+                    </select>
+                    <div class="small text-muted mt-1">ใช้ในกรณีที่สิทธิ์นั้นๆ ผูกติดกับอุปกรณ์เครื่องใดเครื่องหนึ่งโดยเฉพาะ</div>
+                </div>
+            </div>
+
+            <div class="mt-4 mb-3">
+                <label class="fw-bold mb-2">เลือกประเภทสิทธิ์/โปรแกรมแชร์ไดร์ <span class="text-danger">*</span></label>
+                <div class="bg-light p-3 rounded" style="max-height: 250px; overflow-y: auto;">
+                    <div class="row">
+                        <t t-set="active_ids" t-value="access.access_line_ids.mapped('access_type_id.id') if access else []"/>
+                        <t t-foreach="access_types" t-as="at">
+                            <div class="col-md-4 mb-2">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="access_type_ids" t-att-value="at.id" t-att-id="'at_' + str(at.id)" t-att-checked="at.id in active_ids"/>
+                                    <label class="form-check-label small" t-att-for="'at_' + str(at.id)">
+                                        <t t-esc="at.name"/> 
+                                        <span class="text-muted" style="font-size: 0.7rem;">(<t t-esc="at.category_id.name"/>)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="fw-bold mb-1">หมายเหตุเพิ่มเติม (Internal Note)</label>
+                <textarea name="note" class="form-control" rows="3" placeholder="ระบุเหตุผลในการขอสิทธิ์ หรือบันทึกเพิ่มเติม..."><t t-esc="access.note if access else ''"/></textarea>
+            </div>
+
+            <hr class="my-4"/>
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/it/user-access" class="btn btn-light px-4">ยกเลิก</a>
+                <button type="submit" class="btn btn-primary px-5 shadow-sm">บันทึกข้อมูลสิทธิ์</button>
+            </div>
+        </form>
+    </template>
+
+    <!-- Create Odoo User Page -->
+    <template id="portal_create_user_page" name="Create New Employee Account">
+        <t t-call="portal.portal_layout">
+            <div class="container py-4">
+                <div class="row justify-content-center">
+                    <div class="col-lg-7">
+                        <div class="card shadow border-0 rounded-lg">
+                            <div class="card-header bg-dark text-white text-center py-4">
+                                <h3 class="font-weight-bold mb-0">สร้างบัญชีผู้ใช้ใหม่ (IT Portal)</h3>
+                                <p class="text-light small mb-0 mt-2">สำหรับสร้างสมาชิกใหม่เข้าสู่ระบบ เพื่อให้พนักงานสามารถเข้าใช้งาน Portal นี้ได้</p>
+                            </div>
+                            <div class="card-body p-4 p-md-5">
+                                <div t-if="error" class="alert alert-danger shadow-sm border-0 mb-4">
+                                    <i class="fa fa-exclamation-circle me-2"></i> <t t-esc="error"/>
+                                </div>
+                                <div t-if="success" class="alert alert-success shadow-sm border-0 mb-4">
+                                    <i class="fa fa-check-circle me-2"></i> <t t-esc="success"/>
+                                </div>
+
+                                <form action="/it/create-user/save" method="post">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    
+                                    <div class="mb-4">
+                                        <label class="form-label font-weight-bold"><i class="fa fa-user me-2 text-primary"></i>ชื่อ-นามสกุล <span class="text-danger">*</span></label>
+                                        <input type="text" name="name" class="form-control form-control-lg border-primary-subtle" placeholder="เช่น นายสมชาย ดีใจ" required="1"/>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label font-weight-bold"><i class="fa fa-at me-2 text-primary"></i>Login / Username (Email) <span class="text-danger">*</span></label>
+                                        <input type="email" name="login" class="form-control form-control-lg border-primary-subtle" placeholder="somchai@company.com" required="1"/>
+                                    </div>
+
+                                    <div class="row mb-4">
+                                        <div class="col-md-6 mb-3 mb-md-0">
+                                            <label class="form-label font-weight-bold">รหัสผ่าน <span class="text-danger">*</span></label>
+                                            <input type="password" name="password" class="form-control form-control-lg" required="1" minlength="6"/>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label font-weight-bold">ยืนยันรหัสผ่าน <span class="text-danger">*</span></label>
+                                            <input type="password" name="confirm_password" class="form-control form-control-lg" required="1"/>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label font-weight-bold">บริษัท / สังกัด</label>
+                                        <select name="company_id" class="form-select form-select-lg">
+                                            <t t-foreach="companies" t-as="c">
+                                                <option t-att-value="c.id" t-att-selected="request.env.user.company_id.id == c.id"><t t-esc="c.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-5">
+                                        <label class="form-label font-weight-bold">ระดับสิทธิ์การเข้าถึงระบบ (IT Role)</label>
+                                        <div class="p-3 bg-light rounded shadow-sm">
+                                            <div class="form-check mb-3">
+                                                <input class="form-check-input" type="radio" name="it_role" id="role_portal" value="portal" checked="1"/>
+                                                <label class="form-check-label fw-bold" for="role_portal">
+                                                    พนักงานทั่วไป (Portal User)
+                                                    <div class="text-muted small fw-normal">ใช้งานเฉพาะหน้าเว็บแจ้งซ่อม และดูรายการทรัพย์สินของตนเอง</div>
+                                                </label>
+                                            </div>
+                                            <div class="form-check mb-3">
+                                                <input class="form-check-input" type="radio" name="it_role" id="role_staff" value="staff"/>
+                                                <label class="form-check-label fw-bold" for="role_staff">
+                                                    เจ้าหน้าที่ไอที (IT Staff)
+                                                    <div class="text-muted small fw-normal">ใช้งานหลังบ้าน Odoo ได้ และมีสิทธิ์จัดการตั๋วแจ้งซ่อม (IT Support)</div>
+                                                </label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="it_role" id="role_admin" value="admin"/>
+                                                <label class="form-check-label fw-bold" for="role_admin">
+                                                    ผู้จัดการ/แอดมินไอที (IT Manager)
+                                                    <div class="text-muted small fw-normal">ใช้งานหลังบ้านได้เต็มรูปแบบ และจัดการตั้งค่าระบบไอทีทั้งหมดได้</div>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <button type="submit" class="btn btn-primary btn-lg shadow">
+                                            <i class="fa fa-check-circle me-1"></i> ยืนยันสร้างผู้ใช้งาน
+                                        </button>
+                                        <a href="/it/user-access" class="btn btn-link text-muted mt-2">ยกเลิกและกลับไปหน้าเดิม</a>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- IT Stock Management Template (Full View) -->
+    <template id="portal_stock_management" name="IT Stock Management">
+        <t t-call="portal.portal_layout">
+            <div class="mb-4 d-flex justify-content-between align-items-center">
+                <div>
+                     <a href="/It" class="btn btn-outline-secondary btn-sm rounded-pill px-3 me-2">
+                        <i class="fa fa-chevron-left me-1"></i> กลับหน้าหลักไอที
+                    </a>
+                    <h2 class="d-inline-block font-weight-bold mb-0 mt-2">ระบบจัดการคลังอะไหล่ไอที</h2>
+                </div>
+                <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-outline-primary d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#itemModal">
+                        <i class="fa fa-cubes"></i> สร้างพาร์ทใหม่
+                    </button>
+                    <button type="button" class="btn btn-primary d-flex align-items-center gap-2 shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#movementModal">
+                        <i class="fa fa-plus-circle"></i> บันทึกสต็อก (In/Out)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Success/Error Alerts -->
+            <div t-if="request.params.get('success')" class="alert alert-success alert-dismissible fade show border-0 mb-4 shadow-sm" role="alert">
+                <i class="fa fa-check-circle me-1"></i> <t t-esc="request.params.get('success')"/>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            <div t-if="request.params.get('error')" class="alert alert-danger alert-dismissible fade show border-0 mb-4 shadow-sm" role="alert">
+                <i class="fa fa-exclamation-triangle me-1"></i> <t t-esc="request.params.get('error')"/>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+
+            <!-- Dashboard Summary Header -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="card bg-primary text-white border-0 shadow-sm">
+                        <div class="card-body py-4">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-white-50 small text-uppercase fw-bold">รายการอะไหล่ทั้งหมด</h6>
+                                    <h2 class="fw-bold mb-0"><t t-esc="len(spares)"/> รายการ</h2>
+                                </div>
+                                <i class="fa fa-cubes fa-3x text-white-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-warning text-dark border-0 shadow-sm">
+                        <div class="card-body py-4">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-dark-50 small text-uppercase fw-bold">อะไหล่ใกล้หมด (Low Stock)</h6>
+                                    <h2 class="fw-bold mb-0"><t t-esc="len(spares.filtered(lambda s: s.qty_available &lt;= s.qty_min))"/> รายการ</h2>
+                                </div>
+                                <i class="fa fa-exclamation-triangle fa-3x text-dark-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-success text-white border-0 shadow-sm">
+                        <div class="card-body py-4">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <h6 class="text-white-50 small text-uppercase fw-bold">มูลค่าคงคลังรวม</h6>
+                                    <h2 class="fw-bold mb-0">฿<t t-esc="'{:,.2f}'.format(sum(spares.mapped('inventory_value')))"/></h2>
+                                </div>
+                                <i class="fa fa-money fa-3x text-white-50"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Stock Table -->
+            <div class="card shadow-sm border-0 mb-5">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0 font-weight-bold">รายการอะไหล่และสถานะปัจจุบัน</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr class="bg-light">
+                                    <th>พาร์ท / รหัส</th>
+                                    <th>หมวดหมู่</th>
+                                    <th class="text-center">รับเข้าทั้งหมด</th>
+                                    <th class="text-center">จ่ายออก (ใช้ไป)</th>
+                                    <th class="text-center">ยอดคงเหลือ</th>
+                                    <th class="text-center">สถานะ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="spares" t-as="spare">
+                                    <tr>
+                                        <td>
+                                            <div class="fw-bold text-dark"><t t-esc="spare.name"/></div>
+                                            <div class="small text-muted"><t t-esc="spare.code or '-'"/></div>
+                                        </td>
+                                        <td><t t-esc="spare.category_id.name or '-'"/></td>
+                                        <td class="text-center">
+                                            <t t-set="total_in" t-value="sum(movements.filtered(lambda m: m.spare_id.id == spare.id and m.movement_type == 'in').mapped('qty'))"/>
+                                            <span class="text-success fw-bold">+<t t-esc="total_in"/></span>
+                                        </td>
+                                        <td class="text-center">
+                                            <t t-set="total_out" t-value="sum(movements.filtered(lambda m: m.spare_id.id == spare.id and m.movement_type == 'out').mapped('qty'))"/>
+                                            <span class="text-danger fw-bold">-<t t-esc="total_out"/></span>
+                                        </td>
+                                        <td class="text-center fw-bold h5 mb-0">
+                                            <t t-esc="spare.qty_available"/>
+                                        </td>
+                                        <td class="text-center">
+                                            <span t-if="spare.qty_available &lt;= 0" class="badge bg-danger">OUT OF STOCK</span>
+                                            <span t-elif="spare.qty_available &lt;= spare.qty_min" class="badge bg-warning text-dark">LOW STOCK</span>
+                                            <span t-else="" class="badge bg-success">IN STOCK</span>
+                                        </td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Movements Table -->
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 font-weight-bold">ประวัติการ รับเข้า - จ่ายออก ล่าสุด</h5>
+                    <span class="badge bg-light text-dark shadow-sm px-3">Log ย้อนหลัง</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>วันที่/เวลา</th>
+                                    <th>รายการอะไหล่</th>
+                                    <th class="text-center">ประเภท</th>
+                                    <th class="text-center">จำนวน</th>
+                                    <th>ผู้ทำรายการ</th>
+                                    <th>ที่มา / Ticket ID</th>
+                                    <th>หมายเหตุ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <t t-foreach="movements[:50]" t-as="move">
+                                    <tr class="small">
+                                        <td class="text-muted"><span t-field="move.create_date"/></td>
+                                        <td class="fw-bold"><t t-esc="move.spare_id.name"/></td>
+                                        <td class="text-center">
+                                            <span t-if="move.movement_type == 'in'" class="badge bg-success-light text-success border">รับเข้า</span>
+                                            <span t-if="move.movement_type == 'out'" class="badge bg-danger-light text-danger border">จ่ายออก</span>
+                                            <span t-if="move.movement_type == 'adj'" class="badge bg-warning-light text-warning border">ปรับปรุง</span>
+                                        </td>
+                                        <td class="text-center fw-bold"><t t-esc="move.qty"/></td>
+                                        <td><t t-esc="move.user_id.name"/></td>
+                                        <td>
+                                            <a t-if="move.ticket_id" t-attf-href="/it/ticket/#{move.ticket_id.id}" class="badge text-bg-info text-decoration-none">
+                                                <i class="fa fa-ticket me-1"></i><t t-esc="move.ticket_id.name"/>
+                                            </a>
+                                            <t t-else="">-</t>
+                                        </td>
+                                        <td class="text-muted italic"><t t-esc="move.note or '-'"/></td>
+                                    </tr>
+                                </t>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal: Add New Movement -->
+            <div class="modal fade" id="movementModal" tabindex="-1" aria-labelledby="movementModalLabel" aria-hidden="true">
+                <div class="modal-dialog">
+                    <form action="/it/stock/movement" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="modal-content border-0 shadow-lg" style="border-radius: 1.25rem;">
+                            <div class="modal-header bg-primary text-white p-4">
+                                <h5 class="modal-title font-weight-bold" id="movementModalLabel"><i class="fa fa-exchange me-2"></i>บันทึกการ รับเข้า / จ่ายออก</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <div class="mb-3">
+                                    <label class="form-label fw-bold">เลือกรายการอะไหล่ <span class="text-danger">*</span></label>
+                                    <select name="spare_id" class="form-select form-control" required="1">
+                                        <option value="">-- กรุณาเลือกพาร์ท --</option>
+                                        <t t-foreach="spares" t-as="spare">
+                                            <option t-att-value="spare.id"><t t-esc="spare.name"/> (ปัจจุบัน: <t t-esc="spare.qty_available"/>)</option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="row g-3">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">ประเภทการเคลื่อนไหว <span class="text-danger">*</span></label>
+                                        <select name="movement_type" class="form-select form-control" required="1">
+                                            <option value="in">รับเข้า (IN)</option>
+                                            <option value="out">จ่ายออก/เบิกใช้ (OUT)</option>
+                                            <option value="adj">ปรับปรุงสต็อก (ADJUST)</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">จำนวน/หน่วย <span class="text-danger">*</span></label>
+                                        <input type="number" step="0.1" name="qty" class="form-control" value="1.0" min="0.1" required="1"/>
+                                    </div>
+                                </div>
+                                <div class="mb-0">
+                                    <label class="form-label fw-bold">หมายเหตุ (ถ้ามี)</label>
+                                    <textarea name="note" class="form-control" rows="3" placeholder="ระบุเหตุผล เช่น จัดซื้อเพิ่ม หรือจ่ายให้พนักงาน..."></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-0 p-4 pt-0">
+                                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">ยกเลิก</button>
+                                <button type="submit" class="btn btn-primary px-4 fw-bold">บันทึกรายการ</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal: Create New Item -->
+            <div class="modal fade" id="itemModal" tabindex="-1" aria-labelledby="itemModalLabel" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <form action="/it/stock/item/create" method="post">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="modal-content border-0 shadow-lg" style="border-radius: 1.25rem;">
+                            <div class="modal-header bg-dark text-white p-4">
+                                <h5 class="modal-title font-weight-bold" id="itemModalLabel"><i class="fa fa-cubes me-2"></i>สร้างรายการอะไหล่ใหม่</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body p-4">
+                                <div class="row">
+                                    <div class="col-md-8 mb-3">
+                                        <label class="form-label fw-bold">ชื่อรายการอะไหล่ <span class="text-danger">*</span></label>
+                                        <input type="text" name="name" class="form-control" placeholder="เช่น RAM DDR4 8GB" required="1"/>
+                                    </div>
+                                    <div class="col-md-4 mb-3">
+                                        <label class="form-label fw-bold">รหัสสินค้า / SKU</label>
+                                        <input type="text" name="code" class="form-control" placeholder="SKU-12345"/>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <label class="form-label fw-bold">หมวดหมู่</label>
+                                        <select name="category_id" class="form-select form-control">
+                                            <option value="">-- ไม่ระบุ --</option>
+                                            <t t-foreach="categories" t-as="cat">
+                                                <option t-att-value="cat.id"><t t-esc="cat.name"/></option>
+                                            </t>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label fw-bold">จุดสั่งซื้อขั้นต่ำ</label>
+                                        <input type="number" step="1" name="qty_min" class="form-control" value="1.0" min="0"/>
+                                    </div>
+                                    <div class="col-md-3 mb-3">
+                                        <label class="form-label fw-bold">ราคาต่อหน่วย</label>
+                                        <input type="number" step="0.01" name="unit_price" class="form-control" value="0.0" min="0"/>
+                                    </div>
+                                </div>
+                                <div class="mb-0">
+                                    <label class="form-label fw-bold">รายละเอียด / คุณสมบัติ</label>
+                                    <textarea name="description" class="form-control" rows="4" placeholder="ระบุรายละเอียดเพิ่มเติม..."></textarea>
+                                </div>
+                            </div>
+                            <div class="modal-footer border-0 p-4 pt-0">
+                                <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">ยกเลิก</button>
+                                <button type="submit" class="btn btn-dark px-4 fw-bold">สร้างพาร์ท</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
