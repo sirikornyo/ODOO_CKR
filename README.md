@@ -1,0 +1,2 @@
+# ODOO_CKR
+odoo DEV_CKR
