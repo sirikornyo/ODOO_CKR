@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_itsm" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.itsm</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="20"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="ITSM" string="ITSM" name="itsm_core">
+                    <block title="AI &amp; Smart Bot Configuration" name="itsm_ai_config">
+                        <setting title="Google Gemini API" help="Configure Google Gemini AI for Smart KB Bot assistance on Portal.">
+                            <div class="content-group">
+                                <div class="row mt16">
+                                    <label for="gemini_api_key" class="col-lg-3 o_light_label"/>
+                                    <field name="gemini_api_key" password="True"/>
+                                </div>
+                                <div class="row mt8">
+                                    <label for="gemini_model" class="col-lg-3 o_light_label"/>
+                                    <field name="gemini_model"/>
+                                </div>
+                                <div class="text-muted mt8">
+                                    Get your API key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a>
+                                </div>
+                            </div>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_itsm_config_settings" model="ir.actions.act_window">
+        <field name="name">Settings</field>
+        <field name="type">ir.actions.act_window</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_mode">form</field>
+        <field name="target">inline</field>
+        <field name="context">{'module': 'itsm_core'}</field>
+    </record>
+
+    <menuitem id="menu_itsm_config_settings"
+              name="Settings"
+              parent="menu_itsm_configuration"
+              sequence="100"
+              action="action_itsm_config_settings"/>
+</odoo>

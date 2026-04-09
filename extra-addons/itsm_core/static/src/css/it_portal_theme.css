@@ -1,0 +1,669 @@
+/* ============================================================
+   IT Portal Theme - Modern Purple Dashboard
+   Version: 1.0 | สร้างโดย Antigravity AI
+   ธีม: Neumorphism + Purple Gradient Dashboard
+   ============================================================ */
+
+/* --- Google Fonts --- */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* ---- CSS Variables (Design Tokens) ---- */
+:root {
+    /* สีหลัก */
+    --it-primary: #6C3CE1;
+    --it-primary-dark: #5229C4;
+    --it-primary-light: #8B5CF6;
+    --it-primary-ghost: rgba(108, 60, 225, 0.1);
+    --it-primary-glow: rgba(108, 60, 225, 0.3);
+
+    /* สีรอง */
+    --it-pink: #F26B8A;
+    --it-pink-light: #FEE2E9;
+    --it-teal: #0DD3B0;
+    --it-teal-light: #D1FAF4;
+    --it-yellow: #F59E0B;
+    --it-yellow-light: #FEF3C7;
+    --it-green: #10B981;
+    --it-green-light: #D1FAE5;
+
+    /* พื้นหลัง */
+    --it-bg: #EEF0F8;
+    --it-bg-2: #F5F6FB;
+    --it-card: #FFFFFF;
+    --it-card-hover: #FAFBFF;
+
+    /* ข้อความ */
+    --it-text: #1E1B4B;
+    --it-text-2: #64748B;
+    --it-text-3: #94A3B8;
+
+    /* เงา (Neumorphism) */
+    --it-shadow-sm: 4px 4px 10px rgba(162, 173, 192, 0.25), -4px -4px 10px rgba(255,255,255,0.9);
+    --it-shadow-md: 8px 8px 20px rgba(162, 173, 192, 0.3), -8px -8px 20px rgba(255,255,255,0.95);
+    --it-shadow-lg: 12px 12px 30px rgba(162, 173, 192, 0.35), -12px -12px 30px rgba(255,255,255,1);
+    --it-shadow-card: 0 4px 24px rgba(108, 60, 225, 0.08), 0 1px 4px rgba(0,0,0,0.06);
+    --it-shadow-hover: 0 12px 40px rgba(108, 60, 225, 0.18), 0 4px 12px rgba(0,0,0,0.1);
+
+    /* ขอบมน */
+    --it-radius-sm: 10px;
+    --it-radius-md: 16px;
+    --it-radius-lg: 24px;
+    --it-radius-xl: 32px;
+    --it-radius-pill: 999px;
+
+    /* Transition */
+    --it-transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --it-transition-slow: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+body {
+    background-color: var(--it-bg) !important;
+    color: var(--it-text) !important;
+    font-family: 'Inter', 'Noto Sans Thai', sans-serif !important;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ============================================================
+   CARDS (การ์ดหลัก)
+   ============================================================ */
+.it-card {
+    background: var(--it-card) !important;
+    border-radius: var(--it-radius-lg) !important;
+    border: none !important;
+    box-shadow: var(--it-shadow-card) !important;
+    transition: var(--it-transition) !important;
+    overflow: hidden;
+}
+.it-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--it-shadow-hover) !important;
+}
+
+/* Override Bootstrap card */
+.card {
+    background: var(--it-card) !important;
+    border-radius: var(--it-radius-lg) !important;
+    border: 1px solid rgba(108, 60, 225, 0.06) !important;
+    box-shadow: var(--it-shadow-card) !important;
+    transition: var(--it-transition) !important;
+}
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--it-shadow-hover) !important;
+}
+.card-header {
+    background: linear-gradient(135deg, rgba(108, 60, 225, 0.04) 0%, rgba(242, 107, 138, 0.04) 100%) !important;
+    border-bottom: 1px solid rgba(108, 60, 225, 0.1) !important;
+    border-radius: var(--it-radius-lg) var(--it-radius-lg) 0 0 !important;
+    font-weight: 700;
+    padding: 1.25rem 1.5rem !important;
+    color: var(--it-text) !important;
+}
+
+/* ============================================================
+   STAT CARDS (การ์ดสถิติ)
+   ============================================================ */
+.it-stat-card {
+    background: var(--it-card);
+    border-radius: var(--it-radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--it-shadow-card);
+    transition: var(--it-transition);
+    position: relative;
+    overflow: hidden;
+    border: none;
+}
+.it-stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--it-primary-ghost);
+    transform: translate(20px, -20px);
+}
+.it-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--it-shadow-hover);
+}
+.it-stat-card .stat-icon {
+    width: 48px; height: 48px;
+    border-radius: var(--it-radius-md);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+}
+.it-stat-card .stat-num {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--it-text);
+}
+.it-stat-card .stat-label {
+    font-size: 0.8rem;
+    color: var(--it-text-2);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+/* สี variant ของ stat card */
+.it-stat-purple .stat-icon { background: var(--it-primary-ghost); color: var(--it-primary); }
+.it-stat-pink .stat-icon { background: var(--it-pink-light); color: var(--it-pink); }
+.it-stat-teal .stat-icon { background: var(--it-teal-light); color: var(--it-teal); }
+.it-stat-yellow .stat-icon { background: var(--it-yellow-light); color: var(--it-yellow); }
+.it-stat-green .stat-icon { background: var(--it-green-light); color: var(--it-green); }
+
+/* ============================================================
+   BUTTONS (ปุ่ม)
+   ============================================================ */
+.btn-it-primary {
+    background: linear-gradient(135deg, var(--it-primary) 0%, var(--it-primary-light) 100%) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: var(--it-radius-pill) !important;
+    padding: 0.6rem 1.5rem !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
+    transition: var(--it-transition) !important;
+    box-shadow: 0 4px 15px var(--it-primary-glow) !important;
+}
+.btn-it-primary:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px var(--it-primary-glow) !important;
+    color: #fff !important;
+}
+
+.btn-it-pink {
+    background: linear-gradient(135deg, var(--it-pink) 0%, #FF8FA3 100%) !important;
+    color: #fff !important;
+    border: none !important;
+    border-radius: var(--it-radius-pill) !important;
+    padding: 0.6rem 1.5rem !important;
+    font-weight: 600 !important;
+    transition: var(--it-transition) !important;
+    box-shadow: 0 4px 15px rgba(242, 107, 138, 0.35) !important;
+}
+.btn-it-pink:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px rgba(242, 107, 138, 0.5) !important;
+    color: #fff !important;
+}
+
+.btn-it-outline {
+    background: transparent !important;
+    color: var(--it-primary) !important;
+    border: 2px solid var(--it-primary) !important;
+    border-radius: var(--it-radius-pill) !important;
+    padding: 0.55rem 1.5rem !important;
+    font-weight: 600 !important;
+    transition: var(--it-transition) !important;
+}
+.btn-it-outline:hover {
+    background: var(--it-primary) !important;
+    color: #fff !important;
+    transform: translateY(-1px) !important;
+}
+
+/* Override Bootstrap buttons */
+.btn-primary {
+    background: linear-gradient(135deg, var(--it-primary) 0%, var(--it-primary-light) 100%) !important;
+    border: none !important;
+    border-radius: var(--it-radius-pill) !important;
+    padding: 0.6rem 1.5rem !important;
+    font-weight: 600 !important;
+    box-shadow: 0 4px 15px var(--it-primary-glow) !important;
+    transition: var(--it-transition) !important;
+}
+.btn-primary:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 25px var(--it-primary-glow) !important;
+    background: linear-gradient(135deg, var(--it-primary-dark) 0%, var(--it-primary) 100%) !important;
+}
+.btn-secondary {
+    border-radius: var(--it-radius-pill) !important;
+    font-weight: 600 !important;
+    transition: var(--it-transition) !important;
+}
+.btn-danger {
+    border-radius: var(--it-radius-pill) !important;
+    font-weight: 600 !important;
+    transition: var(--it-transition) !important;
+}
+.btn-success {
+    border-radius: var(--it-radius-pill) !important;
+    font-weight: 600 !important;
+    transition: var(--it-transition) !important;
+}
+.btn-outline-secondary {
+    border-radius: var(--it-radius-pill) !important;
+    font-weight: 600 !important;
+    transition: var(--it-transition) !important;
+}
+
+/* ============================================================
+   BADGES (ป้ายสถานะ)
+   ============================================================ */
+.badge {
+    border-radius: var(--it-radius-pill) !important;
+    font-weight: 600 !important;
+    padding: 0.4em 0.9em !important;
+    font-size: 0.75rem !important;
+}
+.badge.bg-primary { background: linear-gradient(135deg, var(--it-primary), var(--it-primary-light)) !important; }
+.badge.bg-success { background: linear-gradient(135deg, var(--it-green), #34D399) !important; }
+.badge.bg-warning { background: linear-gradient(135deg, var(--it-yellow), #FCD34D) !important; color: #333 !important; }
+.badge.bg-danger { background: linear-gradient(135deg, var(--it-pink), #FF8FA3) !important; }
+.badge.bg-secondary { background: linear-gradient(135deg, #94A3B8, #CBD5E1) !important; }
+
+/* ============================================================
+   FORMS (ฟอร์ม)
+   ============================================================ */
+.form-control, .form-select {
+    border-radius: var(--it-radius-md) !important;
+    border: 1.5px solid #E2E8F0 !important;
+    background: #FAFBFF !important;
+    color: var(--it-text) !important;
+    padding: 0.65rem 1rem !important;
+    font-size: 0.875rem !important;
+    transition: var(--it-transition) !important;
+}
+.form-control:focus, .form-select:focus {
+    border-color: var(--it-primary) !important;
+    box-shadow: 0 0 0 3px var(--it-primary-ghost) !important;
+    background: #fff !important;
+    outline: none !important;
+}
+.form-label {
+    font-weight: 600 !important;
+    color: var(--it-text) !important;
+    font-size: 0.875rem !important;
+    margin-bottom: 0.4rem !important;
+}
+.form-check-input:checked {
+    background-color: var(--it-primary) !important;
+    border-color: var(--it-primary) !important;
+}
+.form-check-input:focus {
+    box-shadow: 0 0 0 3px var(--it-primary-ghost) !important;
+}
+
+/* ============================================================
+   TABLES (ตาราง)
+   ============================================================ */
+.table {
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+.table thead th {
+    background: linear-gradient(135deg, rgba(108, 60, 225, 0.06) 0%, rgba(242, 107, 138, 0.04) 100%) !important;
+    color: var(--it-text) !important;
+    font-weight: 700 !important;
+    font-size: 0.8rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    padding: 1rem 1.25rem !important;
+    border-bottom: 2px solid rgba(108, 60, 225, 0.1) !important;
+}
+.table tbody tr {
+    transition: var(--it-transition) !important;
+}
+.table tbody tr:hover {
+    background: rgba(108, 60, 225, 0.03) !important;
+    transform: scale(1.001);
+}
+.table tbody td {
+    padding: 0.875rem 1.25rem !important;
+    border-bottom: 1px solid #F1F5F9 !important;
+    font-size: 0.875rem !important;
+    vertical-align: middle !important;
+    color: var(--it-text) !important;
+}
+
+/* ============================================================
+   SECTION HEADERS (หัวข้อส่วน)
+   ============================================================ */
+.it-section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+.it-section-header .it-section-icon {
+    width: 42px; height: 42px;
+    border-radius: var(--it-radius-md);
+    background: linear-gradient(135deg, var(--it-primary), var(--it-primary-light));
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 1.1rem;
+    box-shadow: 0 4px 12px var(--it-primary-glow);
+    flex-shrink: 0;
+}
+.it-section-header h2, .it-section-header h3 {
+    font-weight: 700 !important;
+    color: var(--it-text) !important;
+    margin: 0 !important;
+}
+.it-section-header p {
+    color: var(--it-text-2) !important;
+    margin: 0 !important;
+    font-size: 0.85rem !important;
+}
+
+/* ============================================================
+   BREADCRUMB
+   ============================================================ */
+.breadcrumb {
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+.breadcrumb-item a {
+    color: var(--it-primary) !important;
+    font-weight: 500;
+    text-decoration: none;
+    transition: var(--it-transition);
+}
+.breadcrumb-item a:hover { opacity: 0.8; }
+.breadcrumb-item.active { color: var(--it-text-2) !important; }
+
+/* ============================================================
+   IT PORTAL PAGE WRAPPER
+   ============================================================ */
+.it-portal-wrapper {
+    min-height: 100vh;
+    background: var(--it-bg);
+    padding: 1.5rem;
+}
+.it-portal-header {
+    background: linear-gradient(135deg, var(--it-primary) 0%, var(--it-primary-dark) 50%, #3B1FA3 100%);
+    border-radius: var(--it-radius-xl);
+    padding: 2rem 2.5rem;
+    color: white;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 32px var(--it-primary-glow);
+}
+.it-portal-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+}
+.it-portal-header::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: 30%;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+}
+
+/* ============================================================
+   IT HOME DASHBOARD CARDS (หน้าหลัก)
+   ============================================================ */
+.it-menu-card {
+    background: var(--it-card);
+    border-radius: var(--it-radius-lg);
+    padding: 2rem 1.5rem;
+    box-shadow: var(--it-shadow-card);
+    transition: var(--it-transition);
+    cursor: pointer;
+    text-align: center;
+    border: 1px solid rgba(108, 60, 225, 0.06);
+    text-decoration: none !important;
+    display: block;
+    position: relative;
+    overflow: hidden;
+}
+.it-menu-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--it-primary), var(--it-pink));
+    transform: scaleX(0);
+    transition: var(--it-transition);
+}
+.it-menu-card:hover::before { transform: scaleX(1); }
+.it-menu-card:hover {
+    transform: translateY(-6px) !important;
+    box-shadow: var(--it-shadow-hover) !important;
+    text-decoration: none !important;
+}
+.it-menu-card .menu-icon {
+    width: 64px; height: 64px;
+    border-radius: var(--it-radius-lg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.75rem;
+    margin: 0 auto 1rem;
+    transition: var(--it-transition);
+}
+.it-menu-card:hover .menu-icon {
+    transform: scale(1.1) rotate(5deg);
+}
+.it-menu-card .menu-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--it-text);
+    margin-bottom: 0.35rem;
+}
+.it-menu-card .menu-desc {
+    font-size: 0.78rem;
+    color: var(--it-text-2);
+}
+
+/* ============================================================
+   ALERTS (การแจ้งเตือน)
+   ============================================================ */
+.alert {
+    border-radius: var(--it-radius-md) !important;
+    border: none !important;
+    padding: 1rem 1.25rem !important;
+    font-weight: 500 !important;
+}
+.alert-success {
+    background: var(--it-green-light) !important;
+    color: #065F46 !important;
+    border-left: 4px solid var(--it-green) !important;
+}
+.alert-danger {
+    background: var(--it-pink-light) !important;
+    color: #9B1239 !important;
+    border-left: 4px solid var(--it-pink) !important;
+}
+.alert-warning {
+    background: var(--it-yellow-light) !important;
+    color: #92400E !important;
+    border-left: 4px solid var(--it-yellow) !important;
+}
+.alert-info {
+    background: var(--it-primary-ghost) !important;
+    color: var(--it-primary-dark) !important;
+    border-left: 4px solid var(--it-primary) !important;
+}
+
+/* ============================================================
+   PAGINATION
+   ============================================================ */
+.pagination .page-link {
+    border-radius: var(--it-radius-md) !important;
+    border: 1.5px solid #E2E8F0 !important;
+    color: var(--it-text-2) !important;
+    margin: 0 2px !important;
+    font-weight: 600 !important;
+    transition: var(--it-transition) !important;
+}
+.pagination .page-link:hover {
+    background: var(--it-primary-ghost) !important;
+    color: var(--it-primary) !important;
+    border-color: var(--it-primary) !important;
+}
+.pagination .page-item.active .page-link {
+    background: linear-gradient(135deg, var(--it-primary), var(--it-primary-light)) !important;
+    border-color: transparent !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px var(--it-primary-glow) !important;
+}
+
+/* ============================================================
+   NAV TABS
+   ============================================================ */
+.nav-tabs {
+    border-bottom: 2px solid #E2E8F0 !important;
+}
+.nav-tabs .nav-link {
+    border: none !important;
+    color: var(--it-text-2) !important;
+    font-weight: 600 !important;
+    padding: 0.75rem 1.25rem !important;
+    border-radius: var(--it-radius-md) var(--it-radius-md) 0 0 !important;
+    transition: var(--it-transition) !important;
+}
+.nav-tabs .nav-link:hover { color: var(--it-primary) !important; }
+.nav-tabs .nav-link.active {
+    color: var(--it-primary) !important;
+    border-bottom: 3px solid var(--it-primary) !important;
+    background: var(--it-primary-ghost) !important;
+}
+
+/* ============================================================
+   SEARCH BAR
+   ============================================================ */
+.it-search-bar {
+    background: var(--it-card);
+    border-radius: var(--it-radius-xl);
+    padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+    box-shadow: var(--it-shadow-card);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1.5px solid rgba(108, 60, 225, 0.08);
+}
+.it-search-bar input {
+    border: none !important;
+    background: transparent !important;
+    outline: none !important;
+    box-shadow: none !important;
+    font-size: 0.875rem;
+    color: var(--it-text);
+    flex: 1;
+    padding: 0 !important;
+}
+
+/* ============================================================
+   PROGRESS BARS
+   ============================================================ */
+.progress {
+    border-radius: var(--it-radius-pill) !important;
+    background: #EEF0F8 !important;
+    height: 8px !important;
+    overflow: hidden;
+}
+.progress-bar {
+    border-radius: var(--it-radius-pill) !important;
+}
+.progress-bar.bg-primary {
+    background: linear-gradient(90deg, var(--it-primary), var(--it-primary-light)) !important;
+}
+
+/* ============================================================
+   SEPARATORS / DIVIDERS
+   ============================================================ */
+.it-divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(108, 60, 225, 0.15), transparent);
+    margin: 1.5rem 0;
+    border: none;
+}
+
+/* ============================================================
+   ANIMATIONS
+   ============================================================ */
+@keyframes itFadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes itPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+@keyframes itSlideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+
+.it-fade-in { animation: itFadeInUp 0.5s ease both; }
+.it-fade-in-1 { animation: itFadeInUp 0.5s ease 0.1s both; }
+.it-fade-in-2 { animation: itFadeInUp 0.5s ease 0.2s both; }
+.it-fade-in-3 { animation: itFadeInUp 0.5s ease 0.3s both; }
+.it-fade-in-4 { animation: itFadeInUp 0.5s ease 0.4s both; }
+
+/* ============================================================
+   PORTAL LAYOUT OVERRIDE
+   ============================================================ */
+/* ปรับ header ของ Odoo Portal */
+#wrapwrap > header {
+    background: linear-gradient(135deg, var(--it-primary-dark) 0%, var(--it-primary) 100%) !important;
+    box-shadow: 0 4px 20px var(--it-primary-glow) !important;
+}
+#wrapwrap > header .navbar-brand,
+#wrapwrap > header .nav-link,
+#wrapwrap > header a {
+    color: rgba(255,255,255,0.9) !important;
+}
+#wrapwrap > header .nav-link:hover { color: #ffffff !important; }
+
+/* Footer */
+footer {
+    background: linear-gradient(135deg, #1E1B4B 0%, var(--it-primary-dark) 100%) !important;
+    color: rgba(255,255,255,0.7) !important;
+}
+
+/* Scrollbar สวยๆ */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--it-bg); }
+::-webkit-scrollbar-thumb { background: rgba(108, 60, 225, 0.3); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--it-primary); }
+
+/* ============================================================
+   BACK BUTTON STYLE
+   ============================================================ */
+.it-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--it-card);
+    color: var(--it-text-2) !important;
+    border-radius: var(--it-radius-pill);
+    padding: 0.5rem 1.25rem !important;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-decoration: none !important;
+    box-shadow: var(--it-shadow-sm);
+    transition: var(--it-transition);
+    border: 1.5px solid rgba(108, 60, 225, 0.1);
+}
+.it-back-btn:hover {
+    color: var(--it-primary) !important;
+    border-color: var(--it-primary);
+    box-shadow: 0 4px 15px var(--it-primary-glow);
+    transform: translateX(-3px);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+    .it-portal-header { padding: 1.5rem; border-radius: var(--it-radius-lg); }
+    .it-stat-card { padding: 1.25rem; }
+    .it-menu-card { padding: 1.5rem 1rem; }
+    .it-menu-card .menu-icon { width: 52px; height: 52px; font-size: 1.4rem; }
+}

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ปรับปรุงฟอนต์ในรายงาน PDF ทั้งหมดให้เป็น Noto Sans Thai -->
+    <template id="report_assets_noto_thai" inherit_id="web.report_layout">
+        <xpath expr="." position="inside">
+            <style>
+                body {
+                    font-family: 'Noto Sans Thai', 'Garuda', 'Inter', sans-serif !important;
+                    line-height: normal;
+                }
+                .page {
+                    font-family: 'Noto Sans Thai', 'Garuda', 'Inter', sans-serif !important;
+                    line-height: normal;
+                }
+                /* สำหรับ Odoo 18 บางส่วนอาจใช้ font-family อื่น ต้องบังคับด้วย !important */
+                h1, h2, h3, h4, h5, h6, table, span, p, div {
+                    font-family: 'Noto Sans Thai', 'Garuda', 'Inter', sans-serif !important;
+                    line-height: normal;
+                }
+            </style>
+        </xpath>
+    </template>
+</odoo>

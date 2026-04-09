@@ -1,0 +1,5 @@
+name,vendor_code,is_raw_material_partner,raw_material_vendor_type_id/name,vendor_sub_condition_id/name,target_monthly_quantity,target_starch_percent,phone,street
+นายสมชาย ขยันไร่,V-0001,1,ชาวไร่,ปกติ,50,30,081-222-3333,123 หมู่ 1 ต.ไร่
+ลานมันเจริญรุ่งเรือง,V-0002,1,ลานมัน,เศษส่วนทางไกล,200,30,082-333-4444,456 ต.เมือง
+นายสมหวัง ผลดี,V-0003,1,ชาวไร่,พิเศษ,30,30,083-444-5555,789 หมู่ 2 ต.หนองนา
+ลานมันมหาเฮง,V-0004,1,ลานมัน,ปกติ,500,30,084-555-6666,321 ต.ป่า

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- สร้างหมวดหมู่ (Category) ของ Security สำหรับ ITSM -->
+        <record id="module_category_itsm" model="ir.module.category">
+            <field name="name">ITSM</field>
+            <field name="description">Manage your IT Service activities (Assets, PM, Tickets).</field>
+            <field name="sequence">10</field>
+        </record>
+
+        <!-- กลุ่มผู้ใช้ทั่วไป: IT User (สามารถเข้าดูข้อมูลพื้นฐานได้และรับตั๋วแจ้งซ่อม) -->
+        <record id="group_itsm_user" model="res.groups">
+            <field name="name">IT User</field>
+            <field name="category_id" ref="module_category_itsm"/>
+        </record>
+
+        <!-- กลุ่มผู้จัดการ: IT Manager (มีสิทธิ์ทุกกรณี แก้ไข ข้อมูล และอื่นๆ) -->
+        <record id="group_itsm_manager" model="res.groups">
+            <field name="name">IT Manager</field>
+            <field name="category_id" ref="module_category_itsm"/>
+            <field name="implied_ids" eval="[(4, ref('group_itsm_user'))]"/>
+            <field name="users" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        </record>
+    </data>
+</odoo>

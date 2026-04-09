@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+        <record id="view_raw_material_type_form" model="ir.ui.view">
+            <field name="name">raw.material.type.form</field>
+            <field name="model">raw.material.type</field>
+            <field name="arch" type="xml">
+                <form>
+                    <sheet>
+                        <div class="oe_title">
+                            <h1>
+                                <field name="name" placeholder="e.g. Farmer / Cassava Field"/>
+                            </h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="code"/>
+                                <field name="active"/>
+                            </group>
+                            <group string="Hierarchy Settings">
+                                <field name="major_group"/>
+                                <field name="table_category"/>
+                                <field name="sub_condition"/>
+                            </group>
+                        </group>
+                        <notebook>
+                            <page string="Description">
+                                <field name="description"/>
+                            </page>
+                        </notebook>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_raw_material_type_tree" model="ir.ui.view">
+            <field name="name">raw.material.type.tree</field>
+            <field name="model">raw.material.type</field>
+            <field name="arch" type="xml">
+                <list>
+                    <field name="name"/>
+                    <field name="code"/>
+                    <field name="major_group"/>
+                    <field name="table_category"/>
+                    <field name="sub_condition"/>
+                    <field name="active"/>
+                </list>
+            </field>
+        </record>
+
+        <record id="action_raw_material_type" model="ir.actions.act_window">
+            <field name="name">Price Types (Subtypes)</field>
+            <field name="res_model">raw.material.type</field>
+            <field name="view_mode">list,form</field>
+        </record>
+    <record id="action_raw_material_type" model="ir.actions.act_window">
+        <field name="name">จัดการประเภทราคา</field>
+        <field name="res_model">raw.material.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_raw_material_type" name="Price Types" parent="menu_raw_material_config" action="action_raw_material_type" sequence="15"/>
+
+</odoo>

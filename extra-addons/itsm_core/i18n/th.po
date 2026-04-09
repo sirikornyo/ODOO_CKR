@@ -1,0 +1,610 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# * itsm_core
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 18.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-03-16 03:00+0000\n"
+"PO-Revision-Date: 2026-03-16 03:00+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+msgid "<i class=\"fa fa-exclamation-triangle mr-1\"/> Report Issue"
+msgstr "<i class=\"fa fa-exclamation-triangle mr-1\"/> แจ้งปัญหา"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_report_form
+msgid ""
+"<select name=\"priority_level\" id=\"priority_level\" class=\"form-control form-select\" required=\"1\">\n"
+"                                <option value=\"low\" selected=\"1\">Low</option>\n"
+"                                <option value=\"medium\">Medium</option>\n"
+"                                <option value=\"high\">High</option>\n"
+"                                <option value=\"critical\">Critical</option>\n"
+"                            </select>"
+msgstr ""
+"<select name=\"priority_level\" id=\"priority_level\" class=\"form-control form-select\" required=\"1\">\n"
+"                                <option value=\"low\" selected=\"1\">ต่ำ</option>\n"
+"                                <option value=\"medium\">ปานกลาง</option>\n"
+"                                <option value=\"high\">สูง</option>\n"
+"                                <option value=\"critical\">วิกฤต</option>\n"
+"                            </select>"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_report_form
+msgid ""
+"<select name=\"problem_type\" id=\"problem_type\" class=\"form-control form-select\" required=\"1\">\n"
+"                                <option value=\"hardware\">Hardware</option>\n"
+"                                <option value=\"software\">Software</option>\n"
+"                                <option value=\"network\">Network</option>\n"
+"                                <option value=\"printer\">Printer</option>\n"
+"                                <option value=\"other\" selected=\"1\">Other</option>\n"
+"                            </select>"
+msgstr ""
+"<select name=\"problem_type\" id=\"problem_type\" class=\"form-control form-select\" required=\"1\">\n"
+"                                <option value=\"hardware\">ฮาร์ดแวร์</option>\n"
+"                                <option value=\"software\">ซอฟต์แวร์</option>\n"
+"                                <option value=\"network\">เครือข่ายอินเทอร์เน็ต</option>\n"
+"                                <option value=\"printer\">เครื่องพิมพ์</option>\n"
+"                                <option value=\"other\" selected=\"1\">อื่นๆ</option>\n"
+"                            </select>"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+msgid "<strong>Asset Code:</strong>"
+msgstr "<strong>รหัสทรัพย์สิน:</strong>"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+msgid "<strong>Category:</strong>"
+msgstr "<strong>หมวดหมู่:</strong>"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+msgid "<strong>Device Code:</strong>"
+msgstr "<strong>รหัสอุปกรณ์:</strong>"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+msgid "<strong>Location:</strong>"
+msgstr "<strong>สถานที่ตั้ง:</strong>"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+msgid "<strong>Serial Number:</strong>"
+msgstr "<strong>หมายเลขเครื่อง:</strong>"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+msgid "<strong>Status:</strong>"
+msgstr "<strong>สถานะ:</strong>"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_pm_schedule__asset_id
+msgid "Asset"
+msgstr "ทรัพย์สิน"
+
+#. module: itsm_core
+#: model:ir.actions.act_window,name:itsm_core.action_it_asset_category
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_category_tree
+msgid "Asset Categories"
+msgstr "หมวดหมู่ทรัพย์สิน"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_category_form
+msgid "Asset Category"
+msgstr "หมวดหมู่ทรัพย์สิน"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__asset_code
+msgid "Asset Code"
+msgstr "รหัสทรัพย์สิน"
+
+#. module: itsm_core
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_asset_list
+msgid "Asset List"
+msgstr "รายการทรัพย์สิน"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_location_form
+msgid "Asset Location"
+msgstr "สถานที่ตั้งทรัพย์สิน"
+
+#. module: itsm_core
+#: model:ir.actions.act_window,name:itsm_core.action_it_asset_location
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_location_tree
+msgid "Asset Locations"
+msgstr "สถานที่ตั้งทรัพย์สิน"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+msgid "Asset Name"
+msgstr "ชื่อทรัพย์สิน"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_form
+msgid "Asset Name..."
+msgstr "ชื่อทรัพย์สิน..."
+
+#. module: itsm_core
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_assets
+msgid "Assets"
+msgstr "ทรัพย์สิน"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__user_id
+msgid "Assigned User"
+msgstr "ผู้ใช้งานที่รับผิดชอบ"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_helpdesk_ticket__user_id
+msgid "Assigned to"
+msgstr "มอบหมายให้"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_report_form
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+#. module: itsm_core
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_asset_categories
+msgid "Categories"
+msgstr "หมวดหมู่"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__category_id
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_search
+msgid "Category"
+msgstr "หมวดหมู่"
+
+#. module: itsm_core
+#: model_terms:ir.actions.act_window,help:itsm_core.action_itsm_helpdesk_ticket
+msgid "Create your first ticket!"
+msgstr "สร้างตั๋วแจ้งซ่อมใบแรกของคุณ!"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__helpdesk_ticket__priority_level__critical
+msgid "Critical"
+msgstr "วิกฤต"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_helpdesk_ticket__partner_id
+msgid "Customer"
+msgstr "ผู้แจ้ง"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__department_id
+msgid "Department"
+msgstr "แผนก"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_helpdesk_ticket__description
+#: model:ir.model.fields,field_description:itsm_core.field_pm_schedule__name
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_helpdesk_ticket_form
+msgid "Description"
+msgstr "รายละเอียด"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__device_code
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+msgid "Device Code"
+msgstr "รหัสอุปกรณ์"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_pm_schedule__frequency
+msgid "Frequency"
+msgstr "ความถี่"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__helpdesk_ticket__problem_type__hardware
+msgid "Hardware"
+msgstr "ฮาร์ดแวร์"
+
+#. module: itsm_core
+#: model:ir.model,name:itsm_core.model_helpdesk_tag
+msgid "Helpdesk Tag"
+msgstr "แท็กแจ้งซ่อม"
+
+#. module: itsm_core
+#: model:ir.model,name:itsm_core.model_helpdesk_ticket
+msgid "Helpdesk Ticket"
+msgstr "ตั๋วแจ้งซ่อม"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__helpdesk_ticket__priority_level__high
+msgid "High"
+msgstr "สูง"
+
+#. module: itsm_core
+#: model:ir.model,name:itsm_core.model_it_asset
+#: model:ir.model.fields,field_description:itsm_core.field_helpdesk_ticket__asset_id
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_form
+msgid "IT Asset"
+msgstr "ทรัพย์สินไอที"
+
+#. module: itsm_core
+#: model:ir.model,name:itsm_core.model_it_asset_category
+msgid "IT Asset Category"
+msgstr "หมวดหมู่ทรัพย์สินไอที"
+
+#. module: itsm_core
+#: model:ir.model,name:itsm_core.model_it_asset_location
+msgid "IT Asset Location"
+msgstr "สถานที่ตั้งทรัพย์สินไอที"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+msgid "IT Asset:"
+msgstr "ทรัพย์สินไอที:"
+
+#. module: itsm_core
+#: model:ir.actions.act_window,name:itsm_core.action_it_asset
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_tree
+msgid "IT Assets"
+msgstr "ทรัพย์สินไอที"
+
+#. module: itsm_core
+#: model:res.groups,name:itsm_core.group_itsm_manager
+msgid "IT Manager"
+msgstr "ผู้จัดการไอที"
+
+#. module: itsm_core
+#: model:res.groups,name:itsm_core.group_itsm_user
+msgid "IT User"
+msgstr "ผู้ใช้งานทั่วไป"
+
+#. module: itsm_core
+#: model:ir.module.category,name:itsm_core.module_category_itsm
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_root
+msgid "ITSM"
+msgstr "ระบบ ITSM"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__it_asset__status__in_use
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_search
+msgid "In Use"
+msgstr "กำลังใช้งาน"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_report_form
+msgid "Issue Description <span class=\"text-danger\">*</span>"
+msgstr "รายละเอียดของปัญหา <span class=\"text-danger\">*</span>"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_pm_schedule__last_pm_date
+msgid "Last PM Date"
+msgstr "วันที่บำรุงรักษาล่าสุด"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__location_id
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_search
+msgid "Location"
+msgstr "สถานที่ตั้ง"
+
+#. module: itsm_core
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_asset_locations
+msgid "Locations"
+msgstr "สถานที่ตั้ง"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__helpdesk_ticket__priority_level__low
+msgid "Low"
+msgstr "ต่ำ"
+
+#. module: itsm_core
+#: model:ir.module.category,description:itsm_core.module_category_itsm
+msgid "Manage your IT Service activities (Assets, PM, Tickets)."
+msgstr "จัดการกิจกรรมบริการ IT ของคุณ (ทรัพย์สิน, การบำรุงรักษา, ระบบแจ้งซ่อม)"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__helpdesk_ticket__priority_level__medium
+msgid "Medium"
+msgstr "ปานกลาง"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__pm_schedule__frequency__monthly
+msgid "Monthly"
+msgstr "รายเดือน"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_home_menu_asset
+msgid "My Assets"
+msgstr "ทรัพย์สินของฉัน"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_home_asset
+msgid "My IT Assets"
+msgstr "ทรัพย์สินไอทีของฉัน"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_helpdesk_tag__name
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__name
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset_category__name
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset_location__name
+msgid "Name"
+msgstr "ชื่อ"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__helpdesk_ticket__problem_type__network
+msgid "Network"
+msgstr "เครือข่ายอินเทอร์เน็ต"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_pm_schedule__next_pm_date
+msgid "Next PM Date"
+msgstr "วันที่บำรุงรักษาครั้งถัดไป"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__note
+#: model:ir.model.fields,field_description:itsm_core.field_pm_schedule__note
+msgid "Note"
+msgstr "หมายเหตุ"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_form
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_pm_schedule_form
+msgid "Notes"
+msgstr "บันทึกย่อ"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__helpdesk_ticket__problem_type__other
+msgid "Other"
+msgstr "อื่นๆ"
+
+#. module: itsm_core
+#: model:ir.actions.act_window,name:itsm_core.action_pm_calendar
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_pm_calendar
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_pm_schedule_calendar
+msgid "PM Calendar"
+msgstr "ปฏิทินบำรุงรักษา (PM)"
+
+#. module: itsm_core
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_pm_schedule
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_pm_schedule_form
+msgid "PM Schedule"
+msgstr "ตารางซ่อมบำรุง"
+
+#. module: itsm_core
+#: model:ir.actions.act_window,name:itsm_core.action_pm_schedule
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_pm_schedule_tree
+msgid "PM Schedules"
+msgstr "ตารางบำรุงรักษา"
+
+#. module: itsm_core
+#: model:ir.actions.server,name:itsm_core.ir_cron_generate_pm_tickets_ir_actions_server
+msgid "PM: Generate Preventive Maintenance Tickets"
+msgstr "PM: ระบบสร้างตั๋วบำรุงรักษาเชิงป้องกันอัตโนมัติ"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_report_form
+msgid "Please describe the issue in detail..."
+msgstr "โปรดอธิบายรายละเอียดของปัญหาอย่างชัดเจน..."
+
+#. module: itsm_core
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_pm
+msgid "Preventive Maintenance"
+msgstr "การบำรุงรักษา (PM)"
+
+#. module: itsm_core
+#: model:ir.model,name:itsm_core.model_pm_schedule
+msgid "Preventive Maintenance Schedule"
+msgstr "ตารางการบำรุงรักษาเชิงป้องกัน"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__helpdesk_ticket__problem_type__printer
+msgid "Printer"
+msgstr "เครื่องพิมพ์"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_helpdesk_ticket__priority_level
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_report_form
+msgid "Priority Level"
+msgstr "ระดับความสำคัญ"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_helpdesk_ticket__problem_type
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_report_form
+msgid "Problem Type"
+msgstr "ประเภทปัญหา"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__purchase_date
+msgid "Purchase Date"
+msgstr "วันที่จัดซื้อ"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__pm_schedule__frequency__quarterly
+msgid "Quarterly"
+msgstr "รายไตรมาส"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__it_asset__status__repair
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_search
+msgid "Repair"
+msgstr "ส่งซ่อม"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_home_menu_asset
+msgid "Report Issue"
+msgstr "แจ้งปัญหา"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_report_form
+msgid "Report an Issue -"
+msgstr "เปิดแบบฟอร์มแจ้งปัญหา -"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__it_asset__status__retired
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_search
+msgid "Retired"
+msgstr "ตัดจำหน่าย"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_pm_schedule_form
+msgid "Schedule Description..."
+msgstr "รายละเอียดงานบำรุงรักษา..."
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_search
+msgid "Search IT Assets"
+msgstr "ค้นหาทรัพย์สิน"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__serial_number
+msgid "Serial Number"
+msgstr "หมายเลขซีเรียล"
+
+#. module: itsm_core
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_service_desk
+msgid "Service Desk"
+msgstr "ระบบรับแจ้งปัญหา (Service Desk)"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__helpdesk_ticket__problem_type__software
+msgid "Software"
+msgstr "ซอฟต์แวร์"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__it_asset__status__spare
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_search
+msgid "Spare"
+msgstr "เครื่องสำรอง"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__status
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_it_asset_search
+msgid "Status"
+msgstr "สถานะ"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_helpdesk_ticket__name
+msgid "Subject"
+msgstr "หัวข้อแจ้งซ่อม"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_helpdesk_ticket_form
+msgid "Subject..."
+msgstr "หัวข้อแจ้งซ่อม..."
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_report_form
+msgid "Submit Report"
+msgstr "ส่งข้อมูลการแจ้งปัญหา"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_helpdesk_ticket__tag_ids
+msgid "Tags"
+msgstr "แท็ก/ป้ายกำกับ"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_pm_schedule__technician_id
+msgid "Technician"
+msgstr "ช่างเทคนิคผู้รับผิดชอบ"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_my_assets
+msgid "There are currently no assets assigned to you."
+msgstr "ปัจจุบันยังไม่มีทรัพย์สินที่คุณรับผิดชอบ"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_helpdesk_ticket_form
+msgid "Ticket"
+msgstr "ตั๋วแจ้งซ่อม"
+
+#. module: itsm_core
+#: model:ir.actions.act_window,name:itsm_core.action_itsm_helpdesk_ticket
+#: model:ir.ui.menu,name:itsm_core.menu_itsm_tickets
+#: model_terms:ir.ui.view,arch_db:itsm_core.view_helpdesk_ticket_tree
+msgid "Tickets"
+msgstr "รายการแจ้งปัญหา"
+
+#. module: itsm_core
+#: model:ir.model.fields,field_description:itsm_core.field_it_asset__warranty_expire
+msgid "Warranty Expire"
+msgstr "วันที่หมดประกัน"
+
+#. module: itsm_core
+#: model:ir.model.fields.selection,name:itsm_core.selection__pm_schedule__frequency__yearly
+msgid "Yearly"
+msgstr "รายปี"
+
+#. module: itsm_core
+#: model_terms:ir.ui.view,arch_db:itsm_core.portal_asset_page
+msgid ""
+"Your report has been submitted successfully. A helpdesk ticket has been "
+"created."
+msgstr "ระบบได้รับข้อมูลของท่านเรียบร้อยแล้ว ตั๋วแจ้งซ่อมถูกสร้างและส่งไปยังเจ้าหน้าที่ไอทีแล้วครับ"
+
+#. module: itsm_core
+msgid "Report New IT Issue"
+msgstr "แจ้งปัญหาไอที (เปิดตั๋วใหม่)"
+
+#. module: itsm_core
+msgid "Subject <span class=\"text-danger\">*</span>"
+msgstr "หัวข้อ <span class=\"text-danger\">*</span>"
+
+#. module: itsm_core
+msgid "Brief subject of the problem..."
+msgstr "ระบุหัวข้อปัญหาคร่าวๆ..."
+
+#. module: itsm_core
+msgid "Related Asset (Optional)"
+msgstr "สินทรัพย์ที่เกี่ยวข้อง (ถ้ามี)"
+
+#. module: itsm_core
+msgid "-- No specific asset / General Issue --"
+msgstr "-- ไม่ระบุอุปกรณ์ / ปัญหาระบบทั่วไป --"
+
+#. module: itsm_core
+msgid "Submit Ticket"
+msgstr "ส่งตั๋วแจ้งปัญหา"
+
+#. module: itsm_core
+msgid "My Tickets"
+msgstr "รายการแจ้งปัญหาของฉัน"
+
+#. module: itsm_core
+msgid "IT Tickets"
+msgstr "รายการแจ้งปัญหา"
+
+#. module: itsm_core
+msgid "Your ticket has been submitted successfully."
+msgstr "ระบบได้รับเรื่องแจ้งปัญหาของคุณเรียบร้อยแล้ว"
+
+#. module: itsm_core
+msgid "Create New Ticket"
+msgstr "สร้างตั๋วแจ้งปัญหาใหม่"
+
+#. module: itsm_core
+msgid "You have no tickets currently."
+msgstr "คุณยังไม่มีประวัติการแจ้งปัญหาในขณะนี้"
+
+#. module: itsm_core
+msgid "Ticket Subject"
+msgstr "หัวข้อปัญหา"
+
+#. module: itsm_core
+msgid "Pending"
+msgstr "รอดำเนินการ"
+
+#. module: itsm_core
+msgid "Communication History"
+msgstr "ประวัติการสื่อสาร"

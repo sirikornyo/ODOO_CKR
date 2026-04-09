@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <record id="view_price_adjustment_form" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.form</field>
+        <field name="model">raw.material.price.adjustment</field>
+        <field name="arch" type="xml">
+            <form string="รายการปรับราคามันสำปะหลัง" duplicate="0">
+                <header>
+                    <button name="action_request_verify" string="Request Verification" type="object" class="oe_highlight" invisible="state != 'draft'" groups="price_adjustment_TNW.group_raw_material_user"/>
+                    <button name="action_verify" string="Verify &amp; Request Approval" type="object" class="oe_highlight" invisible="state != 'to_verify'" groups="price_adjustment_TNW.group_raw_material_manager"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="state != 'to_verify'" groups="price_adjustment_TNW.group_raw_material_manager"/>
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" invisible="state != 'to_approve'" groups="price_adjustment_TNW.group_raw_material_director"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="state != 'to_approve'" groups="price_adjustment_TNW.group_raw_material_director"/>
+                    <button name="action_draft" string="Set to Draft" type="object" invisible="state not in ['cancel']" groups="price_adjustment_TNW.group_raw_material_user"/>
+                    <button name="%(price_adjustment_TNW.action_price_adjustment_export_netsuite)d" string="Export for NetSuite" type="action" class="btn-primary" invisible="state != 'approved'" icon="fa-download"/>
+                    <button name="action_print_price_table" string="Print Price Table" type="object" class="btn-secondary" icon="fa-print"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,to_verify,to_approve,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" readonly="1"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="ข้อมูลทั่วไป">
+                            <field name="subsidiary" readonly="state != 'draft'"/>
+                            <field name="effective_datetime" readonly="1"/>
+                        </group>
+                        <group string="อื่น ๆ">
+                            <field name="reject_reason" readonly="1" invisible="state != 'cancel'" class="text-danger" style="font-weight: bold;"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list delete="0">
+                            <field name="type_id"/>
+                            <field name="sub_condition" optional="show" invisible="table_category == 'normal'"/>
+                            <field name="effective_date" string="Effective Date"/>
+                            <field name="effective_hour" string="Hr" optional="show"/>
+                            <field name="price_25" decoration-bf="1" string="25% Price"/>
+                            <field name="price_30" decoration-bf="1" string="30% Price"/>
+                            <field name="target_type" optional="show"/>
+                            <field name="vendor_ids" widget="many2many_tags" optional="hide"/>
+                            <field name="vendor_group_ids" widget="many2many_tags" optional="hide"/>
+                            <field name="subsidiary" column_invisible="True"/>
+                            <field name="major_group" column_invisible="True"/>
+                            <field name="table_category" column_invisible="True"/>
+                        </list>
+                        <form string="Price Table Entry">
+                            <sheet>
+                                <div class="oe_title">
+                                    <h1>
+                                        <field name="type_id" placeholder="Select Price Table Type..."/>
+                                    </h1>
+                                </div>
+                                <group>
+                                    <group>
+                                        <field name="table_category" invisible="1"/>
+                                        <field name="sub_condition" string="SUBTYPE" invisible="table_category == 'normal'"/>
+                                        <field name="price_30" string="BASE PRICE (30%)" decoration-bf="1"/>
+                                        <field name="price_25" string="BASE PRICE (25%)" decoration-bf="1"/>
+                                        <field name="target_type" invisible="1"/>
+                                    </group>
+                                    <group>
+                                        <field name="effective_date" string="EFFECTIVE START DATE"/>
+                                        <label for="effective_hour" string="EFFECTIVE TIME"/>
+                                        <div class="o_row">
+                                            <field name="effective_hour" class="oe_inline"/>
+                                        </div>
+                                    </group>
+                                </group>
+
+                                <notebook>
+                                    <page string="Standard Pricing" name="standard_pricing">
+                                        <field name="computed_price_table_html" widget="html" nolabel="1" readonly="1" options="{'safe': False}"/>
+                                    </page>
+                                    <page string="ผู้ขายที่มีผล" name="vendor_pricing">
+                                        <field name="target_type" widget="radio"/>
+                                        <group invisible="target_type not in ['individual']">
+                                            <field name="vendor_ids" nolabel="1" widget="many2many">
+                                                <list delete="0" create="0">
+                                                    <field name="vendor_code" string="รหัสผู้ขาย"/>
+                                                    <field name="name" string="ผู้ขายที่ได้รับผล (Vendor Name)"/>
+                                                    <field name="type_id" string="ประเภท"/>
+                                                </list>
+                                            </field>
+                                        </group>
+                                        <group invisible="target_type not in ['group']">
+                                            <field name="vendor_group_ids" nolabel="1" widget="many2many">
+                                                <list delete="0" create="0">
+                                                    <field name="name" string="กลุ่มผู้ขาย (Vendor Group)"/>
+                                                </list>
+                                            </field>
+                                        </group>
+                                    </page>
+                                    <page string="Weight Scale Information" name="weight_scale">
+                                        <p class="text-muted">No configuration available for this interface yet.</p>
+                                    </page>
+                                    <page string="Notes" name="notes">
+                                        <group>
+                                            <field name="remark" string="MEMO"/>
+                                        </group>
+                                    </page>
+                                    <page string="System Information" name="system_info">
+                                        <group>
+                                            <field name="create_uid" string="Created By" readonly="1"/>
+                                            <field name="create_date" string="Created On" readonly="1"/>
+                                        </group>
+                                    </page>
+                                </notebook>
+                            </sheet>
+                        </form>
+                        <kanban class="o_kanban_mobile">
+                            <field name="type_id"/>
+                            <field name="price_25"/>
+                            <field name="price_30"/>
+                            <field name="price_30"/>
+                            <field name="effective_datetime"/>
+                            <templates>
+                                <t t-name="card">
+                                    <div class="d-flex flex-column">
+                                        <strong class="o_kanban_record_title">
+                                            <field name="type_id"/>
+                                        </strong>
+                                        <div class="text-muted small">
+                                            <i class="fa fa-calendar me-1"/>
+                                            <field name="effective_date"/>
+                                            <span class="mx-1"></span>
+                                            <i class="fa fa-clock-o me-1"/>
+                                            <field name="effective_time"/>
+                                        </div>
+                                        <div class="row mt-2">
+                                            <div class="col-6 d-flex align-items-center">
+                                                <span class="text-muted small me-1">25%: </span>
+                                                <field name="price_25" class="fw-bold me-1"/>
+                                                <field name="direction_25" decoration-success="direction_25 == 'up'" decoration-danger="direction_25 == 'down'" decoration-bf="1" class="h5 mb-0"/>
+                                            </div>
+                                            <div class="col-6 d-flex align-items-center">
+                                                <span class="text-muted small me-1">30%: </span>
+                                                <field name="price_30" class="fw-bold me-1"/>
+                                                <field name="direction_30" decoration-success="direction_30 == 'up'" decoration-danger="direction_30 == 'down'" decoration-bf="1" class="h5 mb-0"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </t>
+                            </templates>
+                        </kanban>
+                    </field>
+
+                    <group>
+                        <group string="หมายเหตุเพิ่มเติม">
+                            <field name="reason" nolabel="1" placeholder="ระบุหมายเหตุเพิ่มเติม..." readonly="state != 'draft'" style="word-wrap: break-word; word-break: break-all;"/>
+                        </group>
+                    </group>
+                </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids" widget="mail_followers"/>
+                    <field name="activity_ids" widget="mail_activity"/>
+                    <field name="message_ids" widget="mail_thread"/>
+                </div>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_price_adjustment_tree" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.tree</field>
+        <field name="model">raw.material.price.adjustment</field>
+        <field name="arch" type="xml">
+            <list string="รายการปรับราคามันสำปะหลัง" default_order="create_date desc" duplicate="0" import="0">
+                <field name="name"/>
+                <field name="subsidiary"/>
+                <field name="effective_datetime"/>
+                <field name="create_uid" string="ผู้ออกประกาศ"/>
+                <field name="state" widget="badge" decoration-info="state == 'draft'" decoration-warning="state in ['to_verify', 'to_approve']" decoration-success="state == 'approved'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_price_adjustment_search" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.search</field>
+        <field name="model">raw.material.price.adjustment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <field name="subsidiary"/>
+                <filter string="Draft" name="draft" domain="[('state', '=', 'draft')]"/>
+                <filter string="To Verify" name="to_verify" domain="[('state', '=', 'to_verify')]"/>
+                <filter string="To Approve" name="to_approve" domain="[('state', '=', 'to_approve')]"/>
+                <filter string="Approved" name="approved" domain="[('state', '=', 'approved')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="สถานะ" name="group_state" context="{'group_by': 'state'}"/>
+                    <filter string="บริษัท" name="group_subsidiary" context="{'group_by': 'subsidiary'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_price_adjustment" model="ir.actions.act_window">
+        <field name="name">Price Adjustment Request</field>
+        <field name="res_model">raw.material.price.adjustment</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_price_adjustment_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Price Adjustment Request.
+            </p>
+        </field>
+    </record>
+
+    <record id="view_price_adjustment_line_pivot" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.line.pivot</field>
+        <field name="model">raw.material.price.adjustment.line</field>
+        <field name="arch" type="xml">
+            <pivot string="Price Analysis">
+                <field name="effective_date" type="row" interval="month"/>
+                <field name="type_id" type="row"/>
+                <field name="price_25" type="measure"/>
+                <field name="price_30" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_price_adjustment_line_graph" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.line.graph</field>
+        <field name="model">raw.material.price.adjustment.line</field>
+        <field name="arch" type="xml">
+            <graph string="Price Trends" type="line" sample="1">
+                <field name="effective_date" interval="day"/>
+                <field name="price_25" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="action_price_dashboard" model="ir.actions.act_window">
+        <field name="name">Price Analysis Dashboard</field>
+        <field name="res_model">raw.material.price.adjustment.line</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="domain">[('adjustment_id.state', '=', 'approved')]</field>
+        <field name="context">{'search_default_group_type': 1, 'search_default_group_date': 1}</field>
+    </record>
+
+    <record id="action_price_adjustment_comparison" model="ir.actions.act_window">
+        <field name="name">Price Comparison</field>
+        <field name="res_model">raw.material.price.adjustment.line</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="domain">[('adjustment_id.state', '=', 'approved')]</field>
+    </record>
+
+    <!-- Menus -->
+    <menuitem id="menu_price_adjustment" name="Price Adjustment Request" parent="menu_raw_material_root" action="action_price_adjustment" sequence="7"/>
+    <menuitem id="menu_price_dashboard" name="Price Analysis" parent="menu_raw_material_root" action="action_price_dashboard" sequence="10"/>
+    <menuitem id="menu_price_comparison" name="Price Comparison" parent="menu_raw_material_root" action="action_price_adjustment_comparison" sequence="12"/>
+
+</odoo>

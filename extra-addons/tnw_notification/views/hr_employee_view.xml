@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        เพิ่ม field "Line User ID" ในหน้าพนักงาน
+        แสดงใน Tab "Private Information" ส่วน "Contact Information"
+    -->
+    <record id="view_employee_line_id_form" model="ir.ui.view">
+        <field name="name">hr.employee.line.id.form</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <!-- แทรกหลัง field work_phone ใน tab Work Information -->
+            <field name="work_phone" position="after">
+                <field name="line_user_id" string="Line User ID" placeholder="Uxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" groups="hr.group_hr_user"/>
+            </field>
+        </field>
+    </record>
+</odoo>

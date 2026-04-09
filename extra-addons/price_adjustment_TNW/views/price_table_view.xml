@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Base View for raw.material.price.adjustment.line as "Price Table" - Read Only -->
+    <record id="view_price_adjustment_line_tree_table" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.line.tree.table</field>
+        <field name="model">raw.material.price.adjustment.line</field>
+        <field name="arch" type="xml">
+            <list string="Price Table" create="0" edit="0" duplicate="0" import="0" default_order="effective_date desc, id desc">
+                <field name="adjustment_id" string="อ้างอิงเอกสาร (Doc Ref)" optional="show"/>
+                <field name="subsidiary" string="บริษัท (Subsidiary)"/>
+                <field name="major_group" string="กลุ่มหลัก (Major Group)"/>
+                <field name="type_id" string="ตาราง/ประเภท (Type)"/>
+                <field name="sub_condition" string="เงื่อนไขย่อย (Subtype)" optional="show"/>
+                <field name="target_type" string="เป้าหมายผู้ขาย (Target)" optional="show"/>
+                <field name="vendor_ids" widget="many2many_tags" string="ระบุชื่อผู้ขาย" optional="show"/>
+                <field name="vendor_group_ids" widget="many2many_tags" string="ระบุกลุ่มผู้ขาย" optional="show"/>
+                <field name="price_25" string="ราคาปัจจุบัน 25% (Base)"/>
+                <field name="price_30" string="ราคาปัจจุบัน 30% (Base)"/>
+                <field name="effective_date" string="วันที่เริ่มมีผล (Start Date)"/>
+                <field name="effective_time" string="เวลา (Time)"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Admin override to allow edit in list -->
+    <record id="view_price_adjustment_line_tree_table_admin" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.line.tree.table.admin</field>
+        <field name="model">raw.material.price.adjustment.line</field>
+        <field name="inherit_id" ref="price_adjustment_TNW.view_price_adjustment_line_tree_table"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="attributes" groups="base.group_system">
+                <attribute name="edit">1</attribute>
+                <attribute name="create">1</attribute>
+                <attribute name="delete">1</attribute>
+                <attribute name="duplicate">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_price_adjustment_line_form_table" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.line.form.table</field>
+        <field name="model">raw.material.price.adjustment.line</field>
+        <field name="arch" type="xml">
+            <form create="0" delete="0" edit="0" duplicate="0">
+                <sheet>
+                    <div class="text-primary mb-3" style="font-size: 2rem; font-weight: bold; border-bottom: 3px solid #71639e; padding-bottom: 5px; width: 100%;">
+                        <field name="type_id" readonly="1" options="{'no_open': True}"/>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="table_category" invisible="1"/>
+                            <field name="major_group" string="MAJOR GROUP" readonly="1"/>
+                            <field name="sub_condition" string="SUBTYPE" invisible="table_category == 'normal'" readonly="1"/>
+                            <field name="price_30" string="BASE PRICE (30%)" decoration-bf="1" readonly="1"/>
+                            <field name="price_25" string="BASE PRICE (25%)" decoration-bf="1" readonly="1"/>
+                            <field name="target_type" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="effective_date" string="EFFECTIVE START DATE" readonly="1"/>
+                            <label for="effective_hour" string="EFFECTIVE TIME"/>
+                            <div class="o_row text-muted" style="font-weight: bold;">
+                                <field name="effective_hour" class="oe_inline" readonly="1"/>
+                            </div>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Standard Pricing" name="standard_pricing">
+                            <field name="computed_price_table_html" widget="html" nolabel="1" readonly="1" options="{'safe': False}"/>
+                        </page>
+                        <page string="ผู้ขายที่มีผล" name="vendor_pricing">
+                            <field name="target_type" widget="radio" readonly="1"/>
+                            <group invisible="target_type not in ['individual']">
+                                <field name="vendor_ids" nolabel="1" widget="many2many" readonly="1">
+                                    <list delete="0" create="0" edit="0">
+                                        <field name="vendor_code" string="รหัสผู้ขาย"/>
+                                        <field name="name" string="ผู้ขายที่ได้รับผล (Vendor Name)"/>
+                                        <field name="type_id" string="ประเภท"/>
+                                    </list>
+                                </field>
+                            </group>
+                            <group invisible="target_type not in ['group']">
+                                <field name="vendor_group_ids" nolabel="1" widget="many2many" readonly="1">
+                                    <list delete="0" create="0" edit="0">
+                                        <field name="name" string="กลุ่มผู้ขาย (Vendor Group)"/>
+                                    </list>
+                                </field>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Admin override to allow edit in form -->
+    <record id="view_price_adjustment_line_form_table_admin" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.line.form.table.admin</field>
+        <field name="model">raw.material.price.adjustment.line</field>
+        <field name="inherit_id" ref="price_adjustment_TNW.view_price_adjustment_line_form_table"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="attributes" groups="base.group_system">
+                <attribute name="edit">1</attribute>
+                <attribute name="delete">1</attribute>
+                <attribute name="duplicate">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='type_id']" position="attributes" groups="base.group_system">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='sub_condition']" position="attributes" groups="base.group_system">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='price_30']" position="attributes" groups="base.group_system">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='price_25']" position="attributes" groups="base.group_system">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='effective_date']" position="attributes" groups="base.group_system">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='effective_hour']" position="attributes" groups="base.group_system">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='target_type']" position="attributes" groups="base.group_system">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vendor_ids']" position="attributes" groups="base.group_system">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vendor_ids']/list" position="attributes" groups="base.group_system">
+                <attribute name="delete">1</attribute>
+                <attribute name="create">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vendor_group_ids']" position="attributes" groups="base.group_system">
+                <attribute name="readonly">0</attribute>
+            </xpath>
+            <xpath expr="//field[@name='vendor_group_ids']/list" position="attributes" groups="base.group_system">
+                <attribute name="delete">1</attribute>
+                <attribute name="create">1</attribute>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Optional: Search View for easy grouping -->
+    <record id="view_price_adjustment_line_search" model="ir.ui.view">
+        <field name="name">raw.material.price.adjustment.line.search</field>
+        <field name="model">raw.material.price.adjustment.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="type_id"/>
+                <field name="subsidiary"/>
+                <group expand="0" string="Group By">
+                    <filter string="ตาราง/ประเภท" name="group_type" context="{'group_by':'type_id'}"/>
+                    <filter string="บริษัท" name="group_subsidiary" context="{'group_by':'subsidiary'}"/>
+                    <filter string="วันที่ตั้งค่า" name="group_date" context="{'group_by':'effective_date'}"/>
+                    <filter string="เอกสารอ้างอิง" name="group_adjustment" context="{'group_by':'adjustment_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_price_table" model="ir.actions.act_window">
+        <field name="name">ตารางราคาย้อนหลัง (Price Table)</field>
+        <field name="res_model">raw.material.price.adjustment.line</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('adjustment_id.state', '=', 'approved')]</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list', 'view_id': ref('price_adjustment_TNW.view_price_adjustment_line_tree_table')}),
+            (0, 0, {'view_mode': 'form', 'view_id': ref('price_adjustment_TNW.view_price_adjustment_line_form_table')})
+        ]"/>
+    </record>
+
+    <menuitem id="menu_price_table" name="ตารางราคาย้อนหลัง (Price Table)" parent="menu_raw_material_root" action="action_price_table" sequence="8" groups="group_raw_material_user,group_raw_material_viewer,group_raw_material_manager,group_raw_material_director"/>
+
+</odoo>

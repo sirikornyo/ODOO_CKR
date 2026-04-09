@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vendor Type View -->
+    <record id="raw_material_vendor_type_view_tree" model="ir.ui.view">
+        <field name="name">raw.material.vendor.type.tree</field>
+        <field name="model">raw.material.vendor.type</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_raw_material_vendor_type" model="ir.actions.act_window">
+        <field name="name">จัดการประเภทผู้ขาย</field>
+        <field name="res_model">raw.material.vendor.type</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Vendor Condition View -->
+    <record id="raw_material_vendor_condition_view_tree" model="ir.ui.view">
+        <field name="name">raw.material.vendor.condition.tree</field>
+        <field name="model">raw.material.vendor.condition</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_raw_material_vendor_condition" model="ir.actions.act_window">
+        <field name="name">จัดการกลุ่มเงื่อนไขผู้ขาย</field>
+        <field name="res_model">raw.material.vendor.condition</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Menus (Config) -->
+    <menuitem id="menu_vendor_config_root" name="ตั้งค่าผู้ขายวัตถุดิบ" parent="menu_raw_material_config" sequence="50"/>
+    <menuitem id="menu_action_vendor_type" name="ประเภทผู้ขาย" parent="menu_vendor_config_root" action="action_raw_material_vendor_type" sequence="10"/>
+    <menuitem id="menu_action_vendor_condition" name="กลุ่มเงื่อนไขข้อมูล" parent="menu_vendor_config_root" action="action_raw_material_vendor_condition" sequence="20"/>
+</odoo>

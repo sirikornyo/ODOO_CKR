@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- เมนูหลัก (Root Menu) ITSM -->
+    <menuitem id="menu_itsm_root" name="ระบบไอที (ITSM)" sequence="40" web_icon="itsm_core,static/description/icon.png"/>
+
+    <!-- เมนูหมวดหมู่ Assets -->
+    <menuitem id="menu_itsm_assets" name="ทรัพย์สิน/อุปกรณ์" parent="menu_itsm_root" sequence="10"/>
+    
+    <!-- เมนูย่อยใน Assets -->
+    <menuitem id="menu_itsm_asset_list" name="รายการทรัพย์สิน" parent="menu_itsm_assets" action="action_it_asset" sequence="10"/>
+
+    <!-- เมนูหมวดหมู่ Service Desk -->
+    <!-- หมายเหตุ: การเชื่อมไปยัง Ticket จะใช้ action ของ Helpdesk Ticket -->
+    <menuitem id="menu_itsm_helpdesk" name="ศูนย์รับแจ้งซ่อม" parent="menu_itsm_root" sequence="20"/>
+    
+    <!-- เมนูย่อยชี้ไปยัง action ของ Helpdesk (ดึงมาจากโมเดล helpdesk.ticket) -->
+    <!-- เมนูย่อยชี้ไปยัง action ของ Helpdesk Ticket ที่สร้างขึ้นใหม่ -->
+
+    <menuitem id="menu_itsm_tickets" name="แจ้งซ่อม/บริการ" parent="menu_itsm_helpdesk" action="action_itsm_helpdesk_ticket" sequence="10"/>
+    <menuitem id="menu_itsm_problem_category" name="จัดการหมวดหมู่ปัญหา" parent="menu_itsm_helpdesk" action="action_itsm_problem_category" sequence="15" groups="itsm_core.group_itsm_manager"/>
+    <menuitem id="menu_itsm_problem_details" name="จัดการหัวข้อรายละเอียดปัญหา" parent="menu_itsm_helpdesk" action="action_itsm_issue_detail" sequence="20" groups="itsm_core.group_itsm_manager"/>
+    <menuitem id="menu_itsm_knowledge_base" name="คลังความรู้ (FAQ)" parent="menu_itsm_helpdesk" action="action_itsm_knowledge_base" sequence="30"/>
+    <menuitem id="menu_itsm_spare_parts" name="คลังอะไหล่ (Spare Parts)" parent="menu_itsm_helpdesk" action="action_it_spare_item" sequence="40"/>
+    <menuitem id="menu_itsm_spare_movements" name="ประวัติรับเข้าจ่ายออก" parent="menu_itsm_helpdesk" action="action_it_spare_item_movement" sequence="50"/>
+
+    <!-- เมนูหมวดหมู่ Preventive Maintenance -->
+    <menuitem id="menu_itsm_pm" name="ซ่อมบำรุง (PM)" parent="menu_itsm_root" sequence="30"/>
+
+    <!-- เมนูย่อยใน Preventive Maintenance -->
+    <menuitem id="menu_itsm_pm_schedule" name="แผนการซ่อมบำรุง" parent="menu_itsm_pm" action="action_pm_schedule" sequence="10"/>
+    <menuitem id="menu_itsm_pm_calendar" name="ปฏิทินงาน PM" parent="menu_itsm_pm" action="action_pm_calendar" sequence="20"/>
+
+    <!-- เมนูหมวดหมู่ Access Control -->
+    <menuitem id="menu_itsm_access" name="สิทธิ์การใช้งาน" parent="menu_itsm_root" sequence="40"/>
+    <menuitem id="menu_itsm_user_access" name="การกำหนดสิทธิ์ผู้ใช้" parent="menu_itsm_access" action="action_it_user_access" sequence="10"/>
+
+    <!-- เมนูหมวดหมู่ รายงานและสถิติ (Reporting & Dashboard) -->
+    <menuitem id="menu_itsm_reporting" name="รายงานและสถิติ" parent="menu_itsm_root" sequence="50"/>
+    
+    <!-- เมนูย่อยในรายงาน -->
+    <menuitem id="menu_report_ticket_count" name="วิเคราะห์เคสซ่อมตามสาขา" parent="menu_itsm_reporting" action="action_dashboard_ticket_count" sequence="10"/>
+    <menuitem id="menu_report_mttr" name="เวลาเฉลี่ยซ่อม (MTTR)" parent="menu_itsm_reporting" action="action_dashboard_mttr" sequence="20"/>
+    <menuitem id="menu_report_repair_cost" name="งบซ่อมและตลับหมึก" parent="menu_itsm_reporting" action="action_dashboard_repair_cost" sequence="30"/>
+    <!-- SLA -->
+    <menuitem id="menu_report_sla" name="วิเคราะห์ผลการทำตาม SLA" parent="menu_itsm_reporting" action="action_dashboard_sla" sequence="40"/>
+
+    <!-- เมนูหมวดหมู่ ตั้งค่าระบบ (NEW) -->
+    <menuitem id="menu_itsm_configuration" name="ตั้งค่าระบบ" parent="menu_itsm_root" sequence="100" groups="itsm_core.group_itsm_manager"/>
+    <menuitem id="menu_itsm_config_access_type" name="ประเภทสิทธิ์/โปรแกรม" parent="menu_itsm_configuration" action="action_it_access_type" sequence="10"/>
+    <menuitem id="menu_itsm_config_access_category" name="จัดการหมวดหมู่สิทธิ์" parent="menu_itsm_configuration" action="action_it_access_category" sequence="15"/>
+    <menuitem id="menu_itsm_config_asset_categories" name="หมวดหมู่ทรัพย์สิน" parent="menu_itsm_configuration" action="action_it_asset_category" sequence="20"/>
+    <menuitem id="menu_itsm_config_asset_locations" name="สถานที่ตั้ง" parent="menu_itsm_configuration" action="action_it_asset_location" sequence="30"/>
+</odoo>

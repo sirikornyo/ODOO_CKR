@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Sequence for Price Adjustment -->
+    <record id="seq_raw_material_price_adjustment" model="ir.sequence">
+        <field name="name">Price Adjustment</field>
+        <field name="code">raw.material.price.adjustment</field>
+        <field name="prefix">PA-%(year)s%(month)s-</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <!-- Main Root Menu -->
+    <menuitem id="menu_raw_material_root" name="Raw Material" web_icon="price_adjustment_TNW,static/description/cassava_price_icon.png" groups="group_raw_material_user,group_raw_material_manager,group_raw_material_director,group_raw_material_viewer"/>
+
+    <!-- Configuration Menu Root -->
+    <menuitem id="menu_raw_material_config" name="Configuration" parent="menu_raw_material_root" sequence="20"/>
+
+</odoo>

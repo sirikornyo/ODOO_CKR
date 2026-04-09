@@ -1,0 +1,186 @@
+/**
+ * ITSM Knowledge Base Bot Style
+ */
+
+ #kb-bot-container {
+    position: fixed;
+    bottom: 90px;
+    right: 25px;
+    z-index: 10000;
+    font-family: 'Inter', 'Noto Sans Thai', sans-serif !important;
+}
+
+#kb-bot-trigger {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0f172a 0%, #3b82f6 100%);
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2) !important;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    position: relative;
+    user-select: none;
+}
+
+#kb-bot-trigger:hover {
+    transform: scale(1.1) rotate(5deg);
+    box-shadow: 0 15px 35px rgba(59, 130, 246, 0.4) !important;
+}
+
+.bot-notification-dot {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 15px;
+    height: 15px;
+    background-color: #ef4444;
+    border-radius: 50%;
+    border: 2px solid white;
+    display: none;
+    animation: pulse-red 2s infinite;
+}
+
+@keyframes pulse-red {
+    0% { transform: scale(0.95); opacity: 0.9; }
+    50% { transform: scale(1.1); opacity: 1; }
+    100% { transform: scale(0.95); opacity: 0.9; }
+}
+
+#kb-bot-window {
+    position: absolute;
+    bottom: 85px;
+    right: 0;
+    width: 380px;
+    max-height: 80vh;
+    background: white;
+    border-radius: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transform-origin: bottom right;
+    transition: all 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Glassmorphism Header */
+.bot-header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: white;
+    padding: 1.2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.bot-mini-avatar {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.online-indicator {
+    width: 8px;
+    height: 8px;
+    background-color: #10b981;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 5px;
+    box-shadow: 0 0 5px #10b981;
+}
+
+.kb-bot-closed #kb-bot-window {
+    transform: scale(0);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.kb-bot-open #kb-bot-window {
+    transform: scale(1);
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Result Styles */
+.kb-result-item {
+    transition: all 0.3s ease;
+    border-left: 4px solid #f1f5f9;
+}
+
+.kb-result-item:hover {
+    transform: translateX(5px);
+    border-left-color: #3b82f6;
+    background-color: #f8fafc !important;
+}
+
+.border-start-4 {
+    border-left-width: 4px !important;
+}
+
+.bg-primary-light {
+    background-color: #eff6ff;
+}
+
+.hover-blue:hover {
+    color: #3b82f6 !important;
+}
+
+.line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-clamp: 2;
+    overflow: hidden;
+}
+
+/* Shake Animation */
+.bot-shake {
+    animation: bot-shake-anim 0.8s ease;
+}
+
+@keyframes bot-shake-anim {
+    0%, 100% { transform: scale(1) rotate(0); }
+    10%, 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(-8deg); }
+    20%, 40%, 60%, 80% { transform: scale(1.1) rotate(8deg); }
+}
+
+/* --- IT Staff Action Styles on Portal --- */
+.it-management-panel {
+    border-top: 4px solid #3b82f6 !important;
+    background-color: #f8fafc;
+}
+
+.timeline-badge {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+#spare-table-body input {
+    font-size: 0.9rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.bg-info-light { background-color: #e0f2fe; color: #0369a1; }
+.bg-warning-light { background-color: #fef3c7; color: #92400e; }
+.bg-success-light { background-color: #dcfce7; color: #166534; }
+.bg-danger-light { background-color: #fee2e2; color: #991b1b; }
+
+.transition-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1) !important;
+}

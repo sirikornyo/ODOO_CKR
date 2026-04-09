@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Spare Item Model View -->
+    <record id="view_it_spare_item_tree" model="ir.ui.view">
+        <field name="name">it.spare.item.tree</field>
+        <field name="model">it.spare.item</field>
+        <field name="arch" type="xml">
+            <list string="Spare Items">
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category_id"/>
+                <field name="qty_available"/>
+                <field name="unit_price"/>
+                <field name="vendor_id" optional="show"/>
+                <field name="company_id" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_it_spare_item_form" model="ir.ui.view">
+        <field name="name">it.spare.item.form</field>
+        <field name="model">it.spare.item</field>
+        <field name="arch" type="xml">
+            <form string="Spare Item">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" default_focus="1" placeholder="Name..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="code"/>
+                            <field name="category_id"/>
+                            <field name="vendor_id"/>
+                        </group>
+                        <group>
+                            <field name="qty_available" readonly="1"/>
+                            <field name="qty_min"/>
+                            <field name="unit_price"/>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Stock Movements">
+                            <field name="movement_ids" readonly="1">
+                                <list>
+                                    <field name="create_date" string="Date"/>
+                                    <field name="movement_type"/>
+                                    <field name="qty"/>
+                                    <field name="ticket_id"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'pending'" decoration-info="state == 'approved'"/>
+                                    <field name="user_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_it_spare_item" model="ir.actions.act_window">
+        <field name="name">Spare Parts Inventory</field>
+        <field name="res_model">it.spare.item</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Movement Model View -->
+    <record id="view_it_spare_item_movement_tree" model="ir.ui.view">
+        <field name="name">it.spare.item.movement.tree</field>
+        <field name="model">it.spare.item.movement</field>
+        <field name="arch" type="xml">
+            <list string="Stock Movements" default_order="create_date desc">
+                <field name="create_date" string="Date"/>
+                <field name="spare_id"/>
+                <field name="movement_type" widget="badge" decoration-success="movement_type == 'in'" decoration-danger="movement_type == 'out'" decoration-warning="movement_type == 'adj'"/>
+                <field name="qty"/>
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-warning="state == 'pending'" decoration-danger="state == 'rejected'" decoration-info="state == 'approved'"/>
+                <field name="ticket_id" optional="show"/>
+                <field name="note" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_it_spare_item_movement_form" model="ir.ui.view">
+        <field name="name">it.spare.item.movement.form</field>
+        <field name="model">it.spare.item.movement</field>
+        <field name="arch" type="xml">
+            <form string="Stock Movement">
+                <header>
+                    <button name="action_request_approval" string="Request Approval" type="object" class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="oe_highlight" invisible="state != 'pending'" groups="itsm_core.group_itsm_manager"/>
+                    <button name="action_done" string="Mark as Done" type="object" class="oe_highlight" invisible="state != 'approved'" groups="itsm_core.group_itsm_manager"/>
+                    <button name="action_reject" string="Reject" type="object" invisible="state not in ('pending', 'approved')" groups="itsm_core.group_itsm_manager"/>
+                    <button name="action_draft" string="Reset to Draft" type="object" invisible="state not in ('rejected', 'done')" groups="itsm_core.group_itsm_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,pending,approved,done"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="spare_id"/>
+                            <field name="movement_type"/>
+                            <field name="qty"/>
+                        </group>
+                        <group>
+                            <field name="ticket_id"/>
+                            <field name="create_date" readonly="1" string="Date"/>
+                            <field name="user_id" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Note">
+                        <field name="note" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_it_spare_item_movement" model="ir.actions.act_window">
+        <field name="name">Stock Movements</field>
+        <field name="res_model">it.spare.item.movement</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

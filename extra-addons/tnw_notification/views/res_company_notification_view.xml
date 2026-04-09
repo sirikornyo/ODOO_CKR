@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!--
+        View ตั้งค่า Line OA และ Telegram บนหน้า res.company (Company Settings)
+        เพิ่ม Tab "การแจ้งเตือน" ที่ท้ายสุดของ form
+        ใช้ syntax Odoo 18: invisible= แทน attrs=
+    -->
+    <record id="view_company_notification_form" model="ir.ui.view">
+        <field name="name">res.company.notification.form</field>
+        <field name="model">res.company</field>
+        <field name="inherit_id" ref="base.view_company_form"/>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="📣 การแจ้งเตือน" name="notification_settings">
+                    <group string="LINE OA">
+                        <field name="enable_line_notify" widget="boolean_toggle"/>
+                        <field name="line_channel_access_token" password="True" invisible="not enable_line_notify"/>
+                        <field name="line_webhook_url" widget="CopyClipboardChar" invisible="not enable_line_notify" readonly="1" decoration-info="1"/>
+                        <div class="alert alert-info" role="alert" invisible="not enable_line_notify">
+                            <i class="fa fa-info-circle"/>
+                            <b>วิธีตั้งค่า:</b> คัดลอก URL ด้านบนไปใส่ใน <b>LINE Developers Console</b> (Messaging API settings -> Webhook URL) 
+                            จากนั้นให้ลองทักบอต ระบบจะจดจำรหัสประจำตัวบอตให้โดยอัตโนมัติครับ
+                        </div>
+                        <field name="line_notify_user_id" invisible="not enable_line_notify"/>
+                        <field name="is_central_line_bot" widget="boolean_toggle" invisible="not enable_line_notify"/>
+                        <field name="line_destination_id" invisible="not enable_line_notify" readonly="1"/>
+                        <div class="o_field_widget" colspan="2" invisible="not enable_line_notify">
+                            <button name="action_test_line_notify" string="🧪 ทดสอบส่ง Line" type="object" class="btn btn-secondary btn-sm"/>
+                        </div>
+                    </group>
+
+                    <group string="Telegram Bot">
+                        <field name="enable_telegram_notify" widget="boolean_toggle"/>
+                        <field name="telegram_bot_token" password="True" invisible="not enable_telegram_notify"/>
+                        <field name="telegram_chat_id" invisible="not enable_telegram_notify"/>
+                        <div class="o_field_widget" colspan="2" invisible="not enable_telegram_notify">
+                            <button name="action_test_telegram_notify" string="🧪 ทดสอบส่ง Telegram" type="object" class="btn btn-secondary btn-sm"/>
+                        </div>
+                    </group>
+
+                    <group string="วิธีใช้งานจากโมดูลอื่น">
+                        <div colspan="2" style="font-family: monospace; background: #f8f8f8; padding: 12px; border-radius: 4px; margin: 4px;">
+                            <p style="margin: 0 0 8px; font-weight: bold;">ตัวอย่าง Python คัดลอกไปใช้ได้เลย:</p>
+                            <pre style="margin: 0; font-size: 12px; white-space: pre-wrap;">service = self.env['tnw.notification.service']
+company = self.env.company
+
+service.send_line(company, "ข้อความ")      # ส่ง Line OA
+service.send_telegram(company, "ข้อความ")  # ส่ง Telegram
+service.send_all(company, "ข้อความ")       # ส่งทั้งคู่</pre>
+                        </div>
+                    </group>
+                </page>
+            </notebook>
+        </field>
+    </record>
+</odoo>

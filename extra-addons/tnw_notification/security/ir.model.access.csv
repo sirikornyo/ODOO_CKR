@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_tnw_notification_service_all,tnw.notification.service all,model_tnw_notification_service,base.group_user,1,0,0,0
+access_tnw_line_session_all,tnw.line.session all,model_tnw_line_session,base.group_user,1,1,1,1

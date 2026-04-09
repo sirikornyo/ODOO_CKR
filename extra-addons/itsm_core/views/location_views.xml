@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View สำหรับ Asset Location -->
+    <record id="view_it_asset_location_tree" model="ir.ui.view">
+        <field name="name">it.asset.location.tree</field>
+        <field name="model">it.asset.location</field>
+        <field name="arch" type="xml">
+            <list string="Asset Locations">
+                <field name="name"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View สำหรับ Asset Location -->
+    <record id="view_it_asset_location_form" model="ir.ui.view">
+        <field name="name">it.asset.location.form</field>
+        <field name="model">it.asset.location</field>
+        <field name="arch" type="xml">
+            <form string="Asset Location">
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action สำหรับเปิด Asset Location -->
+    <record id="action_it_asset_location" model="ir.actions.act_window">
+        <field name="name">Asset Locations</field>
+        <field name="res_model">it.asset.location</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

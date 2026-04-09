@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. ตั้งค่ากระดาษ (Paper Format) -->
+    <record id="paperformat_price_table" model="report.paperformat">
+        <field name="name">Price Table A4</field>
+        <field name="default" eval="True"/>
+        <field name="format">A4</field>
+        <field name="page_height">0</field>
+        <field name="page_width">0</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">5</field>
+        <field name="margin_bottom">5</field>
+        <field name="margin_left">2</field>
+        <field name="margin_right">2</field>
+        <field name="header_line" eval="False"/>
+        <field name="header_spacing">35</field>
+        <field name="dpi">90</field>
+    </record>
+
+    <!-- 2. ลงทะเบียนคำสั่งพิมพ์ (Report Action) -->
+    <record id="action_report_price_table" model="ir.actions.report">
+        <field name="name">Price Table</field>
+        <field name="model">raw.material.price.adjustment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">price_adjustment_TNW.report_price_table_template</field>
+        <field name="report_file">price_adjustment_TNW.report_price_table_template</field>
+        <field name="print_report_name">'Price_Table_%s' % (object.name)</field>
+        <field name="binding_model_id" ref="model_raw_material_price_adjustment"/>
+        <field name="binding_type">report</field>
+        <field name="paperformat_id" ref="paperformat_price_table"/>
+    </record>
+
+    <!-- 3. แม่แบบรายงานหลัก (Report Template) -->
+    <template id="report_price_table_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <!-- เตรียมข้อมูลแยกกลุ่ม เกษตรกร/ลานมัน -->
+                    <t t-if="doc.name == 'LATEST'" t-set="all_report_lines" t-value="doc.line_ids"/>
+                    <t t-else="" t-set="all_report_lines" t-value="doc._get_report_active_lines()"/>
+                    <t t-set="lines_rai" t-value="all_report_lines.filtered(lambda l: l.major_group == 'rai')"/>
+                    <t t-set="lines_lan" t-value="all_report_lines.filtered(lambda l: l.major_group == 'lan')"/>
+                    <t t-set="all_groups" t-value="[{'name': 'เกษตรกร', 'lines': lines_rai}, {'name': 'ลานมัน', 'lines': lines_lan}]"/>
+                    <t t-set="active_groups" t-value="[g for g in all_groups if g['lines']]"/>
+                    <t t-set="total_report_pages" t-value="sum([((len(g['lines']) - 1) // 4) + 1 for g in active_groups])"/>
+                    <t t-set="current_page" t-value="0"/>
+
+                    <t t-foreach="active_groups" t-as="group_data">
+                        <t t-set="report_lines" t-value="group_data['lines']"/>
+                        <!-- แบ่งหน้าละ 4 ตาราง -->
+                        <t t-foreach="range(0, len(report_lines), 4)" t-as="page_start_idx">
+                            <t t-set="current_page" t-value="current_page + 1"/>
+                            <div class="page" t-attf-style="position: relative; height: 1200px; font-family: 'NotoSansThai', sans-serif; #{'page-break-after: always;' if current_page &lt; total_report_pages else ''}">
+
+                                <t t-set="form_code" t-value="doc.env.company.raw_material_form_code or ''"/>
+
+                                <!-- Logo Search Logic: Find Company by Subsidiary Name -->
+                                <t t-set="company_obj" t-value="doc.env['res.company'].search([('name', '=', doc.subsidiary)], limit=1) or doc.env.company"/>
+
+                                <!-- โลโก้และข้อมูลหัวฟอร์ม (เลขที่ฟอร์ม, วันที่ประกาศใช้) -->
+                                <table style="width: 100%; border-collapse: collapse; border: 1px solid black; margin-bottom: 5px;">
+                                    <tr style="height: 70px;">
+                                        <!-- Logo Column -->
+                                        <td style="width: 25%; border-right: 1px solid black; text-align: center; vertical-align: middle; padding: 2px;">
+                                            <img t-if="company_obj.logo" t-att-src="image_data_uri(company_obj.logo)" style="max-height: 55px; max-width: 95%; object-fit: contain;"/>
+                                        </td>
+                                        <!-- Title Column -->
+                                        <td style="width: 50%; border-right: 1px solid black; text-align: center; vertical-align: middle; padding: 2px;">
+                                            <h5 style="margin: 0; font-weight: bold; font-size: 24px;">ตารางราคาซื้อหัวมันสำปะหลัง                                                <br/>
+(                                                <span t-esc="group_data['name']"/>
+ )</h5>
+                                        </td>
+                                        <!-- Info Column -->
+                                        <td style="width: 25%; vertical-align: top; padding: 0;">
+                                            <table style="width: 100%; height: 100%; font-size: 11px; border-collapse: collapse;">
+                                                <tr style="border-bottom: 1px solid black;">
+                                                    <td style="padding: 1px 5px; font-weight: bold;">
+                                                        <t t-if="doc.name == 'LATEST'">Current Price Table</t>
+                                                        <t t-else="">เลขที่ :                                                            <span t-field="doc.name"/>
+                                                        </t>
+                                                    </td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid black;">
+                                                    <td style="padding: 1px 5px; font-weight: bold; font-size: 12px;">รหัสแบบฟอร์ม :                                                        <span t-esc="form_code"/>
+                                                    </td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid black;">
+                                                    <td style="padding: 1px 5px;">วันที่ประกาศใช้ : 01/01/2569</td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="padding: 1px 5px;">แก้ไขครั้งที่ 01 หน้า <t t-esc="current_page"/>
+ จาก                                                    <t t-esc="total_report_pages"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Date Sub-header -->
+                            <div class="row mb-1">
+                                <div class="col-12 text-center">
+                                    <t t-if="doc.name == 'LATEST' or not doc.name.startswith('RMPA')">
+                                        <strong style="font-size: 14px;">ราคาปัจจุบัน ณ วันที่                                            <span t-esc="doc._get_thai_datetime_string(datetime.datetime.now())"/>
+                                        </strong>
+                                    </t>
+                                    <t t-else="">
+                                        <strong style="font-size: 14px;">ประจำวันที่                                            <span t-esc="doc._get_thai_date_string(doc.effective_datetime)"/>
+ (การแก้ไขครั้งที่                                            <span t-esc="doc.name[-2:]"/>
+)</strong>
+                                    </t>
+                                </div>
+                            </div>
+
+                            <!-- Main Content (Tables - Limited to 4 per page) -->
+                            <div class="container-fluid" style="padding: 0;">
+                                <div class="row" style="margin: 0; margin-bottom: 3px;">
+                                    <t t-foreach="report_lines[page_start_idx : page_start_idx + 4]" t-as="line">
+                                        <div class="col-3" style="padding: 0 8px; page-break-inside: avoid;">
+                                            <!-- Table Header -->
+                                            <table class="table table-bordered table-sm" style="border: 1px solid black; text-align: center; font-size: 16px; margin-bottom: 0; line-height: 1.0; page-break-inside: avoid;">
+                                                <thead>
+                                                    <tr>
+                                                        <th colspan="2" class="text-center" style="border: 1px solid black; font-weight: bold; background-color: white; padding: 2px; font-size: 14px;">
+                                                                    ตารางที่                                                            <span t-esc="all_report_lines.ids.index(line.id) + 1"/>
+                                                        </th>
+                                                    </tr>
+                                                    <tr>
+                                                        <th colspan="2" class="text-center" style="border: 1px solid black; font-weight: bold; background-color: white; height: 35px; vertical-align: middle; padding: 2px; font-size: 13px;">
+                                                            <div style="line-height: 1.2;">
+                                                                <t t-set="name_parts" t-value="line.type_id.name.split(' - ')"/>
+                                                                <t t-if="not name_parts or len(name_parts) == 1">
+                                                                    <t t-set="name_parts" t-value="line.type_id.name.split(' / ')"/>
+                                                                </t>
+                                                                <t t-if="len(name_parts) > 1">
+                                                                    <span t-esc="name_parts[0]"/>
+                                                                    <br/>
+                                                                    <span t-esc="name_parts[1]"/>
+                                                                </t>
+                                                                <t t-else="">
+                                                                    <span t-esc="line.type_id.name"/>
+                                                                </t>
+                                                                <br/>
+                                                                <span style="font-size: 11px; font-weight: normal; color: #444;">มีผล                                                                    <span t-field="line.effective_datetime" t-options='{"format": "dd/MM/yyyy HH:mm"}'/>
+ น.</span>
+                                                            </div>
+                                                        </th>
+                                                    </tr>
+                                                    <tr style="font-size: 12px;">
+                                                        <th class="text-center" style="border: 1px solid black; width: 50%; padding: 0px; height: 25px; vertical-align: middle;">เปอร์เซ็นต์แป้ง</th>
+                                                        <th class="text-center" style="border: 1px solid black; width: 50%; padding: 0px; height: 25px; vertical-align: middle;">ราคา</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <t t-set="rows" t-value="doc._get_price_table_rows(line)"/>
+                                                    <t t-foreach="rows" t-as="row">
+                                                        <tr t-att-style="'background-color: #fce5cd;' if row['is_highlight_orange'] else ('background-color: #cfe2f3;' if row['is_highlight_blue'] else ('height: 13px;' if row['percent'] == 30 else ''))">
+                                                            <td style="border: 1px solid black; padding: 0px;">
+                                                                <t t-if="row['percent'] == 0">ราคาเหมา</t>
+                                                                <span t-else="" t-esc="row['percent']"/>
+                                                            </td>
+                                                            <td style="border: 1px solid black; padding: 0px;">
+                                                                <span t-esc="'%.2f' % row['price']"/>
+                                                            </td>
+                                                        </tr>
+                                                    </t>
+                                                    <!-- แถวพิเศษแสดงรายชื่อลาน แบบแยกบรรทัดต่อจากข้อมูลราคา -->
+                                                    <t t-if="line.vendor_ids or line.vendor_group_ids">
+                                                        <tr>
+                                                            <td colspan="2" style="border: 1px solid black; padding: 2px; font-weight: bold; background-color: #f2f2f2; font-size: 11px;">ผู้ขายที่มีผล</td>
+                                                        </tr>
+                                                        <t t-foreach="line.vendor_ids" t-as="vid">
+                                                            <tr>
+                                                                <td colspan="2" style="border: 1px solid black; padding: 2px; text-align: left; font-size: 11px;">
+                                                                    <span t-esc="vid.name"/>
+                                                                </td>
+                                                            </tr>
+                                                        </t>
+                                                        <t t-foreach="line.vendor_group_ids" t-as="vgroup">
+                                                            <tr>
+                                                                <td colspan="2" style="border: 1px solid black; padding: 2px; text-align: left; font-size: 11px;">
+                                                                    [กลุ่ม]                                                                    <span t-esc="vgroup.name"/>
+                                                                </td>
+                                                            </tr>
+                                                        </t>
+                                                    </t>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </t>
+                                </div>
+                            </div>
+
+                            <!-- ส่วนท้ายกระดาษ: หมายเหตุ และลายเซ็น (ล็อกตำแหน่งไว้ล่างสุด) -->
+                            <div style="position: absolute; bottom: 0; width: 100%; font-size: 11px;">
+                                <div class="row" style="margin-bottom: 10px;">
+                                    <div class="col-12">
+                                        <p>หมายเหตุ :                                            <span t-if="doc.reason" t-field="doc.reason"/>
+                                            <span t-else="">-</span>
+                                        </p>
+                                    </div>
+                                </div>
+                                <div t-if="doc.name != 'LATEST'" class="row" style="page-break-inside: avoid; margin-top: 10px;">
+                                    <!-- Requester -->
+                                    <div class="col-4 text-center">
+                                        <t t-set="req_emp" t-value="doc.env['hr.employee'].sudo().search([('user_id', '=', doc.create_uid.id)], limit=1)"/>
+                                        <t t-if="req_emp and req_emp.private_signature">
+                                            <img t-att-src="image_data_uri(req_emp.private_signature)" style="max-height: 40px; max-width: 150px; display: inline-block;"/>
+                                            <br/>
+                                        </t>
+                                        <t t-else="">
+                                            <br/>
+                                            <br/>
+                                        </t>
+                                        <div style="width: 150px; border-bottom: 1px solid black; margin: 10px auto 5px auto;"></div>
+                                        <div style="padding-top: 2px;">
+                                            <b>ผู้ขอปรับราคา</b>
+                                            <br/>
+                                                    (                                            <span t-field="doc.create_uid.name"/>
+)                                            <br/>
+                                            <span t-field="doc.create_date" t-options='{"format": "d/MM/yyyy"}'/>
+                                        </div>
+                                    </div>
+                                    <!-- Verifier -->
+                                    <div class="col-4 text-center">
+                                        <t t-set="ver_emp" t-value="doc.env['hr.employee'].sudo().search([('user_id', '=', doc.verified_by.id)], limit=1) if doc.verified_by else False"/>
+                                        <t t-if="ver_emp and ver_emp.private_signature">
+                                            <img t-att-src="image_data_uri(ver_emp.private_signature)" style="max-height: 40px; max-width: 150px; display: inline-block;"/>
+                                            <br/>
+                                        </t>
+                                        <t t-else="">
+                                            <br/>
+                                            <br/>
+                                        </t>
+                                        <div style="width: 150px; border-bottom: 1px solid black; margin: 10px auto 5px auto;"></div>
+                                        <div style="padding-top: 2px;">
+                                            <b>ผู้ตรวจสอบ</b>
+                                            <br/>
+                                            <t t-if="doc.verified_by">
+                                                        (                                                <span t-field="doc.verified_by.name"/>
+)                                                <br/>
+                                                <span t-field="doc.verified_date" t-options='{"format": "d/MM/yyyy"}'/>
+                                            </t>
+                                            <t t-else="">
+                                                        (........................................................)                                                <br/>
+                                                        วันที่ ............/............/............
+                                            </t>
+                                        </div>
+                                    </div>
+                                    <!-- Approver -->
+                                    <div class="col-4 text-center">
+                                        <t t-set="app_emp" t-value="doc.env['hr.employee'].sudo().search([('user_id', '=', doc.approved_by.id)], limit=1) if doc.approved_by else False"/>
+                                        <t t-if="app_emp and app_emp.private_signature">
+                                            <img t-att-src="image_data_uri(app_emp.private_signature)" style="max-height: 40px; max-width: 150px; display: inline-block;"/>
+                                            <br/>
+                                        </t>
+                                        <t t-else="">
+                                            <br/>
+                                            <br/>
+                                        </t>
+                                        <div style="width: 150px; border-bottom: 1px solid black; margin: 10px auto 5px auto;"></div>
+                                        <div style="padding-top: 2px;">
+                                            <b>ผู้อนุมัติ</b>
+                                            <br/>
+                                            <t t-if="doc.approved_by">
+                                                        (                                                <span t-field="doc.approved_by.name"/>
+)                                                <br/>
+                                                <span t-field="doc.approved_date" t-options='{"format": "d/MM/yyyy"}'/>
+                                            </t>
+                                            <t t-else="">
+                                                        (........................................................)                                                <br/>
+                                                        วันที่ ............/............/............
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                </t>
+            </t>
+        </t>
+    </t>
+</template>
+</odoo>

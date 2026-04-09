@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_price_adjustment_export_netsuite_wizard_form" model="ir.ui.view">
+        <field name="name">price.adjustment.export.netsuite.wizard.form</field>
+        <field name="model">price.adjustment.export.netsuite.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Export for NetSuite">
+                <p class="oe_grey">
+                    This wizard will generate a CSV file formatted for NetSuite import. 
+                    It will expand all price adjustment lines into their full starch percentage ranges (12% - 34%).
+                </p>
+                <group invisible="file_data">
+                    <field name="adjustment_ids" widget="many2many_tags" readonly="1"/>
+                </group>
+                <group invisible="not file_data">
+                    <field name="file_name" invisible="1"/>
+                    <div class="alert alert-success" role="alert">
+                        <strong>Success!</strong> Your export file is ready for download.
+                    </div>
+                    <label for="file_data" string="Export File"/>
+                    <div>
+                        <field name="file_data" filename="file_name" readonly="1"/>
+                    </div>
+                </group>
+                <footer>
+                    <button name="action_export" string="Generate CSV" type="object" class="btn-primary" invisible="file_data" data-hotkey="q"/>
+                    <button string="Close" class="btn-secondary" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action for Price Adjustment (Form/List) -->
+    <record id="action_price_adjustment_export_netsuite" model="ir.actions.act_window">
+        <field name="name">Export for NetSuite</field>
+        <field name="res_model">price.adjustment.export.netsuite.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_raw_material_price_adjustment"/>
+        <field name="binding_view_types">list</field>
+    </record>
+
+    <!-- Action for Price Table (List) -->
+    <!-- Since Price Table menu uses raw.material.price.adjustment.line, 
+         we might need a separate action or handle it via a different binding.
+         Actually, the user wants it from the Price Table view too.
+    -->
+    <record id="action_price_table_export_netsuite" model="ir.actions.server">
+        <field name="name">Export for NetSuite</field>
+        <field name="model_id" ref="model_raw_material_price_adjustment_line"/>
+        <field name="binding_model_id" ref="model_raw_material_price_adjustment_line"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">
+# Get unique adjustment IDs from selected lines
+adj_ids = records.mapped('adjustment_id').ids
+action = env.ref('price_adjustment_TNW.action_price_adjustment_export_netsuite').read()[0]
+action['context'] = {'active_ids': adj_ids}
+        </field>
+    </record>
+</odoo>

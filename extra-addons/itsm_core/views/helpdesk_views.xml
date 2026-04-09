@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_helpdesk_ticket_tree" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.tree</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <list string="Tickets" decoration-info="state == 'in_progress'" decoration-warning="state == 'waiting_part'" decoration-success="state in ['solved', 'closed']" decoration-muted="state == 'cancelled'">
+                <header>
+                    <!-- ปุ่มสำหรับเปิด Wizard Export Excel ในหน้า List View -->
+                    <button name="%(itsm_core.action_helpdesk_ticket_xlsx_wizard)d" 
+                            string="📊 Export รายงาน (Excel)" 
+                            type="action" 
+                            class="btn-primary"/>
+                </header>
+                <field name="name" string="หัวข้อ"/>
+                <field name="ticket_type" string="ประเภท"/>
+                <field name="partner_id" string="ผู้แจ้ง"/>
+                <field name="user_id" string="เจ้าหน้าที่" widget="many2one_avatar_user"/>
+                <field name="problem_category_id"/>
+                <field name="problem_type" optional="hide"/>
+                <field name="priority_level" string="ความสำคัญ" widget="badge" decoration-danger="priority_level == 'critical'" decoration-warning="priority_level == 'high'"/>
+                <field name="deadline" string="กำหนดเสร็จ" widget="remaining_days" decoration-danger="deadline &lt; current_date"/>
+                <field name="state" string="สถานะ" widget="badge" decoration-warning="state == 'waiting_part'" decoration-info="state == 'in_progress'" decoration-success="state in ['solved', 'closed']"/>
+                <field name="company_id" optional="show" string="บริษัท"/>
+                <field name="time_to_repair" optional="show" string="MTTR (ชม.)"/>
+                <field name="repair_cost" string="ค่าใช้จ่าย" sum="Total Cost" widget="monetary" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_helpdesk_ticket_form" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.form</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <form string="Ticket">
+                <header>
+                    <button name="action_start" string="เริ่มดำเนินการ" type="object" class="oe_highlight" invisible="state != 'new'"/>
+                    
+                    <button name="action_request_approval" string="ขออนุมัติซ่อม" type="object" class="btn-warning" invisible="state != 'in_progress' or not requires_approval"/>
+                    <button name="action_approve" string="อนุมัติ" type="object" class="btn-success" invisible="state != 'waiting_approval'"/>
+                    <button name="action_reject" string="ไม่อนุมัติ" type="object" class="btn-danger" invisible="state != 'waiting_approval'"/>
+                    
+                    <button name="action_solve" string="แก้ไขเสร็จสิ้น" type="object" class="oe_highlight" invisible="state != 'in_progress'"/>
+                    <button name="action_waiting_part" string="รออะไหล่ / พักงาน" type="object" class="btn-warning" invisible="state != 'in_progress'"/>
+                    <button name="action_resume" string="ดำเนินการต่อ" type="object" class="btn-info" invisible="state != 'waiting_part'"/>
+                    <button name="action_cancel" string="ยกเลิก" type="object" invisible="state in ['solved', 'closed', 'cancelled']"/>
+                    <button name="action_reset" string="รีเซ็ตเป็นแจ้งใหม่" type="object" invisible="state == 'new'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="new,in_progress,waiting_part,solved,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name" string="หัวข้อแจ้งซ่อม"/>
+                        <h1>
+                            <field name="name" placeholder="ระบุหัวข้อปัญหา..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="ข้อมูลผู้แจ้ง">
+                            <field name="ticket_type" string="ประเภทตั๋ว"/>
+                            <field name="partner_id" string="ผู้แจ้ง/ลูกค้า"/>
+                            <field name="partner_email" string="อีเมล"/>
+                            <field name="asset_id" string="ทรัพย์สินไอที"/>
+                        </group>
+                        <group string="การมอบหมายและประเภท">
+                            <field name="user_id" string="เจ้าหน้าที่เทคนิค" widget="many2one_avatar_user"/>
+                            <field name="problem_category_id" required="1"/>
+                            <field name="problem_type" invisible="1"/>
+                            <field name="priority_level" string="ระดับความสำคัญ"/>
+                            <field name="deadline" string="กำหนดเสร็จ (SLA)"/>
+                            <field name="tag_ids" string="ป้ายกำกับ" widget="many2many_tags" options="{'color_field': 'color'}"/>
+                            <field name="company_id" string="บริษัท" invisible="1"/>
+                            <field name="requires_approval" invisible="1"/>
+                            <field name="approver_id" invisible="not approver_id"/>
+                            <field name="repair_cost" string="ค่าใช้จ่ายรวม" widget="monetary"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="รายละเอียดปัญหา">
+                            <field name="description" placeholder="ระบุรายละเอียดของปัญหาอย่างชัดเจน..." readonly="state != 'new'"/>
+                        </page>
+                        <page string="รายละเอียดการซ่อม/แก้ไข" invisible="state == 'new'">
+                            <group>
+                                <field name="repair_details" placeholder="ระบุรายละเอียดการตรวจสอบ/ซ่อมแซม..." required="state in ['in_progress', 'solved', 'closed']"/>
+                                <field name="root_cause_details" placeholder="ระบุสาเหตุที่แท้จริงของการเกิดปัญหา (Root Cause Analytics)..." required="state in ['solved', 'closed'] and ticket_type == 'incident'"/>
+                            </group>
+                            <group string="ข้อมูลเกี่ยวกับเวลา">
+                                <field name="solved_date"/>
+                                <field name="time_to_repair"/>
+                            </group>
+                        </page>
+                        <page string="รายการอะไหล่ที่ใช้" invisible="state == 'new'">
+                            <field name="spare_line_ids">
+                                <list editable="bottom">
+                                    <field name="spare_id"/>
+                                    <field name="qty"/>
+                                    <field name="unit_price"/>
+                                    <field name="total_price" sum="Total Spare Cost"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="other_repair_cost" string="ค่าบริการ/ค่าซ่อมอื่นๆ"/>
+                                <field name="repair_cost" string="ยอดรวมทั้งสิ้น" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="รูปภาพ/ไฟล์แนบ">
+                            <field name="attachment_ids" widget="many2many_binary"/>
+                        </page>
+                        <page string="คะแนนความพึงพอใจ" invisible="state not in ['solved', 'closed']">
+                            <group>
+                                <field name="rating" widget="priority" string="ระดับความพึงพอใจ"/>
+                                <field name="rating_comment" placeholder="ข้อคิดเห็นเพิ่มเติมจากลูกค้า..." string="ข้อคิดเห็นจากลูกค้า"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_helpdesk_ticket_graph" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.graph</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <graph string="Tickets Analysis" type="bar" sample="1">
+                <!-- แกน X เป็น เดือน และ แกน Y ย่อยเป็น สาขา/หมวดหมู่ -->
+                <field name="create_date" interval="month"/>
+                <field name="problem_category_id"/>
+                <!-- วัดด้วยจำนวน (Count) เป็นค่าเริ่มต้น -->
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_helpdesk_ticket_pivot" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.pivot</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <pivot string="Tickets Analysis" sample="1" display_quantity="1">
+                <field name="create_date" type="row" interval="month"/>
+                <field name="company_id" type="col"/>
+                <field name="time_to_repair" type="measure"/>
+                <field name="repair_cost" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="view_helpdesk_ticket_search" model="ir.ui.view">
+        <field name="name">helpdesk.ticket.search</field>
+        <field name="model">helpdesk.ticket</field>
+        <field name="arch" type="xml">
+            <search string="Tickets Search">
+                <field name="name"/>
+                <field name="partner_id"/>
+                <field name="user_id"/>
+                <filter name="status_new" string="ใหม่" domain="[('state','=','new')]"/>
+                <filter name="status_in_progress" string="กำลังดำเนินการ" domain="[('state','=','in_progress')]"/>
+                <filter name="status_waiting_part" string="รออะไหล่" domain="[('state','=','waiting_part')]"/>
+                <filter name="status_solved" string="แก้ไขแล้ว" domain="[('state','=','solved')]"/>
+                <filter name="status_closed" string="ปิดงาน" domain="[('state','=','closed')]"/>
+                <filter name="sla_breach" string="เกิน SLA" domain="[('sla_status','=','breach')]"/>
+                <group expand="0" string="Group By">
+                    <filter name="group_by_company" string="สาขา/บริษัท" context="{'group_by': 'company_id'}"/>
+                    <filter name="group_by_problem_category" string="หมวดหมู่ปัญหา" context="{'group_by': 'problem_category_id'}"/>
+                    <filter name="group_by_sla" string="สถานะ SLA" context="{'group_by': 'sla_status'}"/>
+                    <filter name="group_by_month" string="เดือนที่แจ้ง" context="{'group_by': 'create_date:month'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action for Helpdesk Tickets -->
+    <record id="action_itsm_helpdesk_ticket" model="ir.actions.act_window">
+        <field name="name">รายการแจ้งซ่อม/บริการ</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">list,form,graph,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first ticket!
+            </p>
+        </field>
+    </record>
+
+    <!-- ============================================
+         DASHBOARD & ANALYTICS ACTIONS
+         ============================================ -->
+         
+    <!-- 1. จำนวนเคสแยกตามสาขา/ฝ่าย -->
+    <record id="action_dashboard_ticket_count" model="ir.actions.act_window">
+        <field name="name">สถิติการแจ้งซ่อม (แยกตามหมวดหมู่)</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">graph,pivot,list,form</field>
+        <field name="context">{'search_default_group_by_company': 1, 'search_default_group_by_problem_category': 1, 'graph_measure': '__count'}</field>
+    </record>
+
+    <!-- 2. MTTR Analysis (เวลาเฉลี่ยซ่อม) -->
+    <record id="action_dashboard_mttr" model="ir.actions.act_window">
+        <field name="name">ระยะเวลาซ่อมเฉลี่ย (MTTR)</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="context">{'graph_measure': 'time_to_repair', 'graph_mode': 'line'}</field>
+    </record>
+
+    <!-- 3. ค่าใช้จ่ายอะไหล่ (Repair Cost) -->
+    <record id="action_dashboard_repair_cost" model="ir.actions.act_window">
+        <field name="name">งบประมาณค่าซ่อม/อะไหล่</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="context">{'graph_measure': 'repair_cost', 'graph_mode': 'bar'}</field>
+    </record>
+
+    <!-- 4. SLA Analysis -->
+    <record id="action_dashboard_sla" model="ir.actions.act_window">
+        <field name="name">ประสิทธิภาพ SLA</field>
+        <field name="res_model">helpdesk.ticket</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="context">{'graph_measure': '__count', 'graph_mode': 'pie', 'search_default_group_by_sla': 1}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_empty_folder">
+                ไม่มีข้อมูล SLA ในระบบ
+            </p>
+        </field>
+    </record>
+
+</odoo>

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Tree View สำหรับ IT Asset -->
+    <record id="view_it_asset_tree" model="ir.ui.view">
+        <field name="name">it.asset.tree</field>
+        <field name="model">it.asset</field>
+        <field name="arch" type="xml">
+            <list string="IT Assets">
+                <field name="name"/>
+                <field name="asset_code"/>
+                <field name="category_id"/>
+                <field name="asset_type"/>
+                <field name="location_id"/>
+                <field name="user_id"/>
+                <field name="company_id" optional="show"/>
+                <field name="status"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View สำหรับ IT Asset -->
+    <record id="view_it_asset_form" model="ir.ui.view">
+        <field name="name">it.asset.form</field>
+        <field name="model">it.asset</field>
+        <field name="arch" type="xml">
+            <form string="IT Asset">
+                <header>
+                    <field name="status" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <field name="image_1920" widget="image" class="oe_avatar" options="{'preview_image': 'image_128'}"/>
+                        <h1>
+                            <field name="name" placeholder="Asset Name..."/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="asset_type"/>
+                            <field name="asset_code"/>
+                            <field name="serial_number"/>
+                            <field name="device_code"/>
+                            <field name="category_id"/>
+                            <field name="location_id"/>
+                        </group>
+                        <group>
+                            <field name="user_id"/>
+                            <field name="department_id"/>
+                            <field name="company_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Financial &amp; License">
+                            <group>
+                                <group string="Purchase Details">
+                                    <field name="vendor_id"/>
+                                    <field name="purchase_date"/>
+                                    <field name="purchase_price"/>
+                                    <field name="warranty_expire"/>
+                                    <field name="invoice_ref"/>
+                                    <field name="warranty_document" widget="binary"/>
+                                </group>
+                                <group string="Depreciation" invisible="asset_type == 'software'">
+                                    <field name="depreciation_method"/>
+                                    <field name="salvage_value"/>
+                                    <field name="useful_life_years"/>
+                                    <field name="current_value"/>
+                                </group>
+                                <group string="Software License" invisible="asset_type == 'hardware'">
+                                    <field name="license_seats"/>
+                                    <field name="license_key"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Repair History">
+                            <field name="ticket_ids" readonly="1">
+                                <list>
+                                    <field name="name" string="Subject"/>
+                                    <field name="create_date" string="Date"/>
+                                    <field name="problem_type"/>
+                                    <field name="state" widget="badge" decoration-info="state == 'new'" decoration-warning="state == 'in_progress'" decoration-success="state == 'solved'"/>
+                                    <field name="repair_cost" string="Cost" widget="monetary" sum="Total Cost"/>
+                                    <field name="user_id" string="Assigned to"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="History Tracking">
+                            <field name="history_ids" readonly="1">
+                                <list>
+                                    <field name="date"/>
+                                    <field name="user_id"/>
+                                    <field name="old_location_id"/>
+                                    <field name="new_location_id"/>
+                                    <field name="old_user_id"/>
+                                    <field name="new_user_id"/>
+                                    <field name="note"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="QR สำหรับสแกน">
+                            <group>
+                                <field name="portal_url" widget="url" readonly="1"/>
+                                <field name="qr_code_image" widget="image" options="{'size': [250, 250]}" readonly="1"/>
+                            </group>
+                            <p class="text-muted">
+                                * สแกน QR Code นี้เพื่อเปิดหน้าข้อมูลสินทรัพย์และแจ้งซ่อมบนหน้าเว็บ (Portal)
+                            </p>
+                        </page>
+                        <page string="Notes">
+                            <field name="note"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_it_asset_search" model="ir.ui.view">
+        <field name="name">it.asset.search</field>
+        <field name="model">it.asset</field>
+        <field name="arch" type="xml">
+            <search string="Search IT Assets">
+                <field name="name"/>
+                <field name="asset_code"/>
+                <field name="serial_number"/>
+                <separator/>
+                <filter string="In Use" name="in_use" domain="[('status','=','in_use')]"/>
+                <filter string="Spare" name="spare" domain="[('status','=','spare')]"/>
+                <filter string="Repair" name="repair" domain="[('status','=','repair')]"/>
+                <filter string="Retired" name="retired" domain="[('status','=','retired')]"/>
+                <group expand="0" string="Group By">
+                    <filter string="Category" name="groupby_category" context="{'group_by':'category_id'}"/>
+                    <filter string="Location" name="groupby_location" context="{'group_by':'location_id'}"/>
+                    <filter string="Company" name="groupby_company" context="{'group_by':'company_id'}"/>
+                    <filter string="Status" name="groupby_status" context="{'group_by':'status'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action สำหรับเปิด IT Asset -->
+    <record id="action_it_asset" model="ir.actions.act_window">
+        <field name="name">IT Assets</field>
+        <field name="res_model">it.asset</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

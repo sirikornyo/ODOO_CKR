@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Root Menu: TNW Notification -->
+    <menuitem id="menu_tnw_notification_root" name="📢 ระบบแจ้งเตือน" web_icon="tnw_notification,static/description/icon.png" groups="base.group_user" sequence="90"/>
+
+    <!-- Management Menu Group -->
+    <menuitem id="menu_tnw_notification_management" name="การจัดการ" parent="menu_tnw_notification_root" sequence="10"/>
+
+    <!-- Configuration Menu Group -->
+    <menuitem id="menu_tnw_notification_config" name="ตั้งค่า" parent="menu_tnw_notification_root" sequence="100"/>
+</odoo>
